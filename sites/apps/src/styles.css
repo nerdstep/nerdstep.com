@@ -14,7 +14,6 @@
   }
   html {
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
   }
   body {
     @apply overflow-x-clip overflow-y-auto;

@@ -16,7 +16,8 @@ export function Shelf({ current }: { current: App }) {
             to="/$app"
             params={{ app: app.slug }}
             resetScroll={false}
-            viewTransition={{ types: [index > at ? 'next' : 'prev'] }}
+            // Toward the chosen app. Choosing the one already there only changes its screen.
+            viewTransition={{ types: [chosen ? 'screen' : index > at ? 'next' : 'prev'] }}
             aria-current={chosen ? 'page' : undefined}
             className={cn(
               'group relative flex flex-col items-center gap-2 rounded-t-xl px-2 pt-4 pb-3.5 text-center outline-offset-[-2px] sm:px-4 lg:flex-row lg:items-start lg:gap-3.5 lg:px-5 lg:text-left',
