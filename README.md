@@ -27,13 +27,20 @@ It runs on the same stack as my mostly.* apps.
 
 ## Running it
 
-The repo is a Bun workspace, with each site in its own folder under `sites/`. This one is `sites/www`.
+The repo is a Bun workspace, with each site in its own folder under `sites/`:
+
+| Folder | Site | What it is |
+| --- | --- | --- |
+| `sites/www` | [nerdstep.com](https://nerdstep.com) | This one, the honeycomb |
+| `sites/apps` | [apps.nerdstep.com](https://apps.nerdstep.com) | My desktop apps and their downloads. It has its own [README](sites/apps/README.md) |
 
 ```sh
 bun install
-bun run dev      # http://localhost:3100
-bun run lint     # every site
-bun run deploy   # lints, builds and deploys sites/www
+bun run dev          # nerdstep.com at http://localhost:3100
+bun run dev:apps     # apps.nerdstep.com at http://localhost:3101
+bun run lint         # every site
+bun run deploy       # lints, builds and deploys sites/www
+bun run deploy:apps  # the same for sites/apps
 ```
 
 ## License

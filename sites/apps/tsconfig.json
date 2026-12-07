@@ -1,0 +1,8 @@
+{
+  "extends": "@nerdstep/medina/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node", "bun", "./worker-configuration"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "vite.config.ts", "oxfmt.config.ts"]
+}

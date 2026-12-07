@@ -1,0 +1,247 @@
+import { cn } from '@nerdstep/medina/lib/utils'
+import { buttonVariants } from '@nerdstep/medina/ui/button'
+import { Link } from '@tanstack/react-router'
+import { ArrowUpRight, Check, Download } from 'lucide-react'
+
+import {
+  type App,
+  needsOf,
+  releasesPage,
+  type Screen,
+  sourcesOf,
+  SYSTEMS,
+  systemsOf,
+} from '@/lib/apps'
+import type { Visit } from '@/lib/visit'
+
+/** The chosen app at full size: its screens on the left, what it is and its downloads beside them. */
+export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit: Visit }) {
+  return (
+    <section
+      aria-labelledby="app-name"
+      className="dark rounded-b-2xl border bg-card text-card-foreground"
+    >
+      <div className="grid gap-x-10 gap-y-8 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+        {/* On a phone the strip comes first, so it stays put under the thumb while pictures of
+            different heights change below it. */}
+        <figure className="flex min-w-0 flex-col">
+          <Picture key={app.slug} screen={screen} tall={app.screens.some(isTall)} />
+          {app.screens.length > 1 && <Strip app={app} current={screen} />}
+          <figcaption className="mt-4 text-sm text-pretty text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {app.name}, {screen.name.toLowerCase()}.
+            </span>{' '}
+            {screen.caption}
+          </figcaption>
+        </figure>
+        <Words app={app} visit={visit} />
+      </div>
+    </section>
+  )
+}
+
+// A picture this close to 16:10, the shape of most of them.
+const FRAME = 16 / 10
+const fills = (screen: Screen) => Math.abs(screen.width / screen.height - FRAME) < 0.02
+
+const isTall = (screen: Screen) => screen.height > screen.width
+
+/** `tall` when any of the app's screens is a tall window. */
+function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
+  // A tall window needs a taller frame, or it would be too small to read. From a tablet up,
+  // every screen of that app gets the same frame, so the strip below doesn't move when one
+  // is chosen. A phone has no room for that, and has the strip above the picture instead.
+  const frame = cn(
+    isTall(screen) ? 'aspect-[4/5]' : 'aspect-[16/10]',
+    tall ? 'sm:aspect-[5/4]' : 'sm:aspect-[16/10]',
+  )
+  // A picture in a frame of its own shape fills it. Any other sits on the desktop as a
+  // window would.
+  const whole = fills(screen) && !tall
+  return (
+    <div className={cn('stage-shot desktop relative overflow-hidden rounded-xl', frame)}>
+      <div
+        className={cn(
+          'absolute inset-0 flex items-center justify-center',
+          !whole && (fills(screen) ? 'sm:p-[4%]' : 'p-[4%]'),
+        )}
+      >
+        <img
+          // A new element for each screen, so the last picture never shows under the next
+          // one's name while it loads.
+          key={screen.id}
+          src={`${screen.base}-${screen.widths[0]}.webp`}
+          srcSet={sourcesOf(screen)}
+          sizes="(min-width: 1024px) 62vw, 94vw"
+          width={screen.width}
+          height={screen.height}
+          alt={screen.alt}
+          fetchPriority="high"
+          className={cn(
+            'h-auto max-h-full w-auto max-w-full',
+            whole ? 'size-full object-cover' : 'shadow-[0_24px_60px_-12px_rgb(0_0_0/0.7)]',
+            !whole && (fills(screen) ? 'sm:rounded-lg' : 'rounded-lg'),
+          )}
+        />
+      </div>
+    </div>
+  )
+}
+
+function Strip({ app, current }: { app: App; current: Screen }) {
+  return (
+    <nav
+      aria-label={`${app.name}’s screens`}
+      className="order-first -mx-1 mb-3 flex gap-2 overflow-x-auto p-1 sm:order-none sm:mt-3 sm:mb-0"
+    >
+      {app.screens.map((screen, index) => {
+        const chosen = screen === current
+        return (
+          <Link
+            key={screen.id}
+            to="/$app"
+            params={{ app: app.slug }}
+            // The first screen is the app's own address.
+            search={{ screen: index === 0 ? undefined : screen.id }}
+            replace
+            resetScroll={false}
+            viewTransition={{ types: ['screen'] }}
+            aria-current={chosen ? 'true' : undefined}
+            className="group w-28 shrink-0 rounded-lg"
+          >
+            <span
+              className={cn(
+                'desktop flex aspect-[16/10] items-center justify-center overflow-hidden rounded-md outline-2 -outline-offset-1 transition-[outline-color,opacity] duration-200',
+                chosen
+                  ? 'outline-ring'
+                  : 'opacity-70 outline-transparent group-hover:opacity-100 group-hover:outline-input',
+              )}
+            >
+              <img
+                src={`${screen.base}-${screen.widths[0]}.webp`}
+                alt=""
+                loading="lazy"
+                width={screen.width}
+                height={screen.height}
+                className={cn(
+                  fills(screen)
+                    ? 'size-full object-cover'
+                    : 'max-h-[82%] w-auto max-w-[82%] rounded-[3px]',
+                )}
+              />
+            </span>
+            <span
+              className={cn(
+                'mt-1.5 block truncate text-xs transition-colors',
+                chosen ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+              )}
+            >
+              {screen.name}
+            </span>
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function Words({ app, visit }: { app: App; visit: Visit }) {
+  const version = visit.versions[app.slug]
+  return (
+    <div className="stage-words flex min-w-0 flex-col">
+      <div className="flex items-center gap-3.5">
+        <img src={app.icon} alt="" width={48} height={48} className="size-12 rounded-xl" />
+        <h2 id="app-name" className="text-4xl font-semibold tracking-[-0.02em]">
+          {app.name}
+        </h2>
+      </div>
+      <p className="mt-4 text-lg leading-snug text-pretty">{app.line}</p>
+      <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-muted-foreground">
+        {app.about}
+      </p>
+      <Downloads app={app} on={visit.on} />
+
+      <dl className="mt-5 space-y-1 text-sm text-muted-foreground">
+        {version && (
+          <div className="flex gap-2">
+            <dt>Version</dt>
+            <dd className="text-foreground tabular-nums">{version}</dd>
+          </div>
+        )}
+        <div className="flex gap-2">
+          <dt className="sr-only">Needs</dt>
+          <dd className="text-pretty">
+            {systemsOf(app)
+              .map((system) => needsOf(app, system))
+              .join('. ')}
+            .
+          </dd>
+        </div>
+      </dl>
+      <ul className="mt-7 space-y-2 border-t pt-6 text-sm">
+        {app.facts.map((fact) => (
+          <li key={fact} className="flex gap-2.5">
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+            {fact}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <Out href={`https://github.com/${app.repo}`}>Source on GitHub</Out>
+        <Out href={releasesPage(app)}>What’s new</Out>
+      </p>
+    </div>
+  )
+}
+
+function Downloads({ app, on }: { app: App; on: Visit['on'] }) {
+  const systems = systemsOf(app)
+  // The visitor's own system comes first and is the filled button. When the page can't tell
+  // what they're on, or the app isn't made for it, no button is marked as theirs.
+  const mine = systems.find((system) => system === on)
+  const ordered = mine ? [mine, ...systems.filter((system) => system !== mine)] : systems
+  const only = `${app.name} is made for ${systems.map((system) => SYSTEMS[system].name).join(' and ')} only.`
+  return (
+    <div className="mt-6">
+      <div className="flex flex-col gap-2.5">
+        {ordered.map((system) => (
+          <a
+            key={system}
+            href={`/get/${app.slug}/${system}`}
+            className={cn(
+              buttonVariants({ variant: system === mine ? 'default' : 'outline' }),
+              'h-12 gap-2.5 rounded-xl px-5 text-base',
+            )}
+          >
+            <Download aria-hidden className="size-[1.1rem]" />
+            Download for {SYSTEMS[system].name}
+          </a>
+        ))}
+      </div>
+      {on === 'phone' && (
+        <Note>These install on a computer. Open this page on yours to get one.</Note>
+      )}
+      {(on === 'windows' || on === 'macos') && !mine && <Note>{only}</Note>}
+      {app.afterDownload && <Note>{app.afterDownload}</Note>}
+    </div>
+  )
+}
+
+function Note({ children }: { children: React.ReactNode }) {
+  return <p className="mt-2.5 text-sm text-pretty text-muted-foreground">{children}</p>
+}
+
+function Out({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="group inline-flex items-center gap-1 rounded-sm text-foreground underline decoration-input transition-colors hover:decoration-foreground"
+    >
+      {children}
+      <ArrowUpRight
+        aria-hidden
+        className="size-3.5 text-muted-foreground transition-transform duration-200 ease-settle group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      />
+    </a>
+  )
+}

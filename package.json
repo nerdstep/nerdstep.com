@@ -8,8 +8,10 @@
   ],
   "scripts": {
     "dev": "bun run --cwd sites/www dev",
+    "dev:apps": "bun run --cwd sites/apps dev",
     "build": "bun run --filter '*' build",
     "lint": "bun run --filter '*' lint",
-    "deploy": "bun run --cwd sites/www deploy"
+    "deploy": "bun run --cwd sites/www deploy",
+    "deploy:apps": "bun run --cwd sites/apps deploy"
   }
 }

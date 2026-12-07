@@ -1,0 +1,30 @@
+# apps.nerdstep.com
+
+One page for my desktop apps: what each one is, what it looks like, and its current installer.
+
+**[apps.nerdstep.com](https://apps.nerdstep.com)**
+
+It wears the apps' own look. The theme, the fonts and the button come from [Medina](https://github.com/nerdstep/medina), the core that ROCI, Tightbeam and Tycho are built on, at the tag named in `package.json`.
+
+## How it works
+
+- **The apps** are a list in [`src/lib/apps.ts`](src/lib/apps.ts). Adding one is adding an entry there, plus its icon and screenshots in `public/img/apps/`. An app needn't be built on Medina.
+- **Each app has its own address,** such as `/tycho`, and each of its screenshots too: `/tycho?screen=albums`.
+- **Download links never go out of date.** `/get/tycho/windows` redirects to the newest installer. The Worker reads the version from a small file that every release carries (`releases/latest/download/latest.json` on GitHub), and keeps the answer for ten minutes. That address isn't part of GitHub's API, so it isn't held to the API's hourly limit. If the version can't be found, the link goes to the app's releases page instead.
+- **The visitor's own system comes first** on the download buttons. The Worker reads it from the browser's user agent.
+
+## Running it
+
+From the repo's root:
+
+```sh
+bun install
+bun run dev:apps     # http://localhost:3101
+bun run deploy:apps  # lints, tests, builds and deploys
+```
+
+Or `bun run dev`, `bun run lint` and `bun run test` in this folder.
+
+## Screenshots
+
+Every screenshot shows made-up data. ROCI's, Tightbeam's and Tycho's are taken from each app's UI running in a browser with a stand-in for its data. They're WebP at two widths, named `<name>-<width>.webp`.

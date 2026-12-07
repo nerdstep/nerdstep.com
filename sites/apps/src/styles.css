@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@import "@nerdstep/medina/theme.css";
+
+@theme inline {
+  /* Fast out of the gate, long to settle: how the stage moves. */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  /* Medina's theme is for an app in a window, which never scrolls as a page. This one does. */
+  html,
+  body {
+    height: auto;
+  }
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply overflow-x-clip overflow-y-auto;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 55%, transparent);
+    color: var(--primary-foreground);
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: from-font;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* The desktop the screenshots sit on: always dark, with a little light from above so a
+   small window on it doesn't float in a flat field. */
+.desktop {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #1a2148 0%, transparent 60%),
+    linear-gradient(#0a0c1c, #060711);
+}
+
+/* Choosing an app or a screen swaps the stage with a view transition. The page around the
+   stage doesn't move, the mark on the shelf slides to the chosen app, and the picture and the
+   words leave and arrive in the direction of the choice. */
+.shelf-mark {
+  view-transition-name: shelf-mark;
+}
+.stage-shot {
+  view-transition-name: stage-shot;
+}
+.stage-words {
+  view-transition-name: stage-words;
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(shelf-mark) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-settle);
+}
+::view-transition-old(stage-shot),
+::view-transition-new(stage-shot),
+::view-transition-old(stage-words),
+::view-transition-new(stage-words) {
+  /* Each side keeps its own shape while it fades, instead of stretching into the other's. */
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+
+@keyframes stage-leave {
+  to {
+    opacity: 0;
+    translate: calc(var(--toward) * -32px) 0;
+    filter: blur(6px);
+  }
+}
+@keyframes stage-arrive {
+  from {
+    opacity: 0;
+    translate: calc(var(--toward) * 44px) 0;
+    filter: blur(8px);
+  }
+}
+
+html:active-view-transition-type(next) {
+  --toward: 1;
+}
+html:active-view-transition-type(prev) {
+  --toward: -1;
+}
+html:active-view-transition-type(next, prev) {
+  &::view-transition-old(stage-shot),
+  &::view-transition-old(stage-words) {
+    animation: 160ms ease-in both stage-leave;
+  }
+  &::view-transition-new(stage-shot) {
+    animation: 460ms var(--ease-settle) 70ms both stage-arrive;
+  }
+  &::view-transition-new(stage-words) {
+    animation: 460ms var(--ease-settle) 130ms both stage-arrive;
+  }
+}
+/* Another screen of the same app: the picture fades over, and nothing else changes. */
+html:active-view-transition-type(screen) {
+  &::view-transition-old(stage-shot),
+  &::view-transition-new(stage-shot) {
+    animation-duration: 220ms;
+  }
+  /* The words are the same on both sides. Only the new ones show, or the two would be drawn
+     over each other and glow. */
+  &::view-transition-old(stage-words) {
+    display: none;
+  }
+  &::view-transition-new(stage-words) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-group(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(*) {
+    display: none;
+  }
+}
