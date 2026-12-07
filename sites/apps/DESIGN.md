@@ -1,5 +1,5 @@
 ---
-name: Apps by nerdstep
+name: nerdstep apps
 description: One page that shows Justin Williams's desktop apps in the apps' own look and hands over their installers.
 colors:
   # Medina's tokens, as `@nerdstep/medina/theme/theme.css` has them. Each has a light and a dark value.
@@ -162,7 +162,7 @@ components:
     size: "20px"
 ---
 
-# Design System: Apps by nerdstep
+# Design System: nerdstep apps
 
 ## Overview
 
@@ -174,7 +174,7 @@ The page has two main parts. The shelf is a row of four tabs, one for each app. 
 
 The page follows the visitor's light or dark setting. The stage does not. The stage and the chosen tab are always dark, in light mode too. Screenshots sit inside the stage on a still darker ground, which the code calls `.desktop`, the way a window sits on a desktop.
 
-Choosing an app or a screen changes the stage in place with a view transition. Every state is a link: `/<app>` for an app, `/<app>?screen=<id>` for one of its screens.
+Choosing an app or a screen changes the stage in place with a view transition. Every state is a link: `/<app>` for an app, `/<app>?screen=<id>` for one of its screens. The front page and the apps' pages are one route, so going from one to another changes the page in place.
 
 ### What is Medina's and what is the site's own
 
@@ -362,7 +362,7 @@ The download is Medina's button, sized up. Each one is a link to `/get/<app>/<sy
 - **Any other system:** Medina's `outline` variant in its dark form. A 1px `input` border over an `input` fill at 30%, 50% on hover.
 - **Order:** one button for each system the app runs on, stacked 10px apart. The visitor's own system comes first. Otherwise Windows comes before macOS.
 - **When no button is filled:** the visitor is on a phone or tablet, the page can't tell what they're on, or the app isn't made for their system.
-- **Notes:** short sentences under the buttons in Small type, `muted-foreground`, 10px apart. One says the apps install on a computer (phone). One says which systems the app is made for (when it isn't made for the visitor's). One says what to do with the download when it isn't an installer to run as it is (Manifesto's zip).
+- **Notes:** short sentences under the buttons in Small type, `muted-foreground`, 10px apart. One says the apps run on a computer (phone). One says which systems the app runs on (when the visitor's isn't one of them). One says what to do with the download when it isn't an installer to run as it is (Manifesto's zip).
 - **Pressed and focus:** Medina's. The button moves down 1px when pressed. Focus shows Medina's ring: the border turns `ring` and a 3px ring of `ring` at 50% appears. The site's own focus outline does not apply to buttons.
 
 ### The shelf
@@ -378,23 +378,26 @@ The download is Medina's button, sized up. Each one is a link to `/get/<app>/<sy
 - **Picture:** see "Frame shapes for screenshots".
 - **The strip:** a row of the app's screens under the picture, 12px down (above it on a phone). It is shown only when the app has more than one screen. Each item is a 112px-wide thumbnail on the `.desktop` ground, 16:10, `md` corners, with the screen's name under it in Label type. A 16:10 screenshot fills its thumbnail. Any other is held to 82% of it with 3px corners. The chosen screen has a 2px `ring` outline and `foreground` text. The others are at 70% opacity with `muted-foreground` text. On hover they go to full opacity, get a 2px `input` outline, and the name turns `foreground`, over 200ms. The strip scrolls sideways when it doesn't fit.
 - **Caption:** under the picture and the strip, 16px down, in Small type. It starts with the app and screen name ("Tycho, star field.") in `foreground` at 500, then one sentence in `muted-foreground`.
-- **The words:** in order, the app's icon (48px) beside its name; the Line; the About paragraph; the download buttons; the version and what the app needs; a rule; the facts; the links "Source on GitHub" and "What's new".
+- **The words:** in order, the app's icon (48px) beside its name; the Line; the About paragraph; the download buttons; the version and what the app needs; a rule; the facts; the source link with the repo's stars, and "What's new in" the current version.
 - **Facts:** a list in Small type. Each row is a 16px `Check` in `success`, then the fact in `card-foreground`.
 
 ### Changing the stage
 
 Choosing an app or a screen is a link, and the change plays as a view transition. The page around the stage does not move or fade. Scroll position is kept.
 
-- **Easing:** `--ease-settle`, `cubic-bezier(0.16, 1, 0.3, 1)`. It starts fast and takes long to settle.
-- **Another app:** the mark on the shelf slides to the chosen tab over 380ms on `--ease-settle`. The old picture and words leave over 160ms on `ease-in`: they fade out, move 32px and blur to 6px. The new picture arrives over 460ms on `--ease-settle` after a 70ms delay: it fades in from 44px away and from an 8px blur. The new words arrive the same way after a 130ms delay.
+- **Easing:** `--ease-settle`, `cubic-bezier(0.16, 1, 0.3, 1)`. It starts fast and then settles.
+- **Another app:** the whole change is over in 320ms. The mark on the shelf slides to the chosen tab over 240ms on `--ease-settle`. The old picture and words leave over 110ms on `ease-out`: they fade out and move 10px. The new picture arrives over 260ms on `--ease-settle` after a 30ms delay, fading in from 16px away. The new words arrive the same way after a 60ms delay. The new side starts while the old is still leaving, so the stage is never empty.
+- **Only opacity and position move.** Nothing blurs or changes size on the way, so the browser never has to draw a frame again and the change stays smooth on a slow computer.
+- **The picture is there before the move.** Once the page is at rest it fetches and decodes the pictures a click could ask for next: the chosen app's other screens and every other app's first. The stage's picture is decoded in the frame it appears in (`decoding="sync"`).
 - **Direction:** when the chosen app is to the right of the current one on the shelf, the old content leaves to the left and the new arrives from the right. When it is to the left, the reverse.
-- **Another screen of the same app:** the picture cross-fades over 220ms. The words stay as they are.
+- **Another screen of the same app:** the picture cross-fades over 150ms. The words stay as they are.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, nothing animates. The stage changes at once, and anchor scrolling is instant.
 
 ### Links
 
 - **A link in a sentence:** `foreground` text with an underline in `input`, which turns `foreground` on hover. The underline sits 0.22em below the text at the font's own thickness. These two values apply to every link on the page and are the site's own.
-- **A link that leaves the site as its own item** ("Source on GitHub", "What's new", the header's links): the text and then a 14px `ArrowUpRight`. On hover the arrow moves 2px up and 2px right over 200ms on `--ease-settle`. On the stage these links are underlined like a link in a sentence. In the header they have no underline and go from `muted-foreground` to `foreground` on hover.
+- **The source link:** "Source on GitHub" on the stage is a 32px-tall outlined pill with `lg` corners and a 1px `input` border: a 14px `Star`, the label, and after a 1px divider the repo's star count in `muted-foreground`, written short (950, 1.2K). The count is left out while GitHub hasn't given one or it is zero. On hover the border turns `muted-foreground`, the star fills with `secondary` and the count turns `foreground`.
+- **A link that leaves the site as its own item** ("What's new in 0.9.0", the header's links): the text and then a 14px `ArrowUpRight`. On hover the arrow moves 2px up and 2px right over 200ms on `--ease-settle`. On the stage these links are underlined like a link in a sentence. In the header they have no underline and go from `muted-foreground` to `foreground` on hover.
 - **Focus:** a 2px outline in `ring`, 2px away from the element. This is the site's own and applies to everything except Medina's button.
 - **Selected text:** `primary` at 55% behind `primary-foreground` text.
 

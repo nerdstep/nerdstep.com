@@ -45,8 +45,12 @@ export interface App {
   needs?: Partial<Record<System, string>>
   /** What to do with the download, when it isn't an installer to run as it is. */
   afterDownload?: string
-  /** Where its README says when it goes online, if it does. */
+  /** When it goes online, as the answer to "When does it go online?". */
+  online: string
+  /** Where its README says so, if it does. */
   privacy?: string
+  /** The license its source is under, as GitHub names it. */
+  license: string
   /** `owner/name` on GitHub, where its releases are. */
   repo: string
   /** A file in each release that says which version it is. */
@@ -64,13 +68,13 @@ export const APPS: App[] = [
     slug: 'roci',
     name: 'ROCI',
     question: 'Why does my PC feel slow?',
-    line: 'A small app that finds out why your Windows PC feels slow.',
+    line: 'Find out why your Windows PC feels slow.',
     about:
-      'Press “It’s lagging now” and ROCI records your PC for a minute, then names the likely cause, or says that nothing stood out. It also notices what’s easy to miss: a monitor that dropped to 60 Hz, an app that has kept a CPU core busy for hours, a driver that changed just before the trouble started.',
+      'When your PC stutters, press “It’s lagging now” and ROCI records what it’s doing for a minute, then names the likely cause or tells you nothing stood out. It also catches what’s easy to miss: a monitor that dropped to 60 Hz, an app that has kept a CPU core busy for hours, a driver that changed just before the trouble began.',
     facts: [
-      'Never closes an app or changes a Windows setting by itself',
-      'Needs no admin rights',
-      'Can make a report for whoever helps with your PC',
+      'Never closes an app or changes a setting on its own',
+      'Runs without administrator rights',
+      'Makes a report you can send to whoever helps with your PC',
     ],
     icon: '/img/apps/roci.svg',
     screens: [
@@ -78,7 +82,7 @@ export const APPS: App[] = [
         id: 'monitor',
         name: 'Monitor',
         caption:
-          'How busy the CPU, GPU, memory, disk and network are, and the apps that use them most.',
+          'How busy the CPU, GPU, memory, disk and network are, and which apps are keeping them busy.',
         base: '/img/apps/roci-monitor',
         widths: [960, 1920],
         width: 1920,
@@ -89,7 +93,7 @@ export const APPS: App[] = [
         id: 'changed',
         name: 'What changed',
         caption:
-          'The last 30 days of Windows updates, drivers, programs, crashes and ROCI’s own alerts. If something got slower, look at what came just before it.',
+          'Thirty days of Windows updates, new drivers, installs, crashes and ROCI’s own alerts, in order. When something got slower, look at what arrived just before.',
         base: '/img/apps/roci-changed',
         widths: [960, 1920],
         width: 1920,
@@ -100,7 +104,7 @@ export const APPS: App[] = [
         id: 'startup',
         name: 'Startup',
         caption:
-          'What starts when you sign in, with the CPU time and memory each app has used since.',
+          'Everything that starts when you sign in, and what each one has cost in CPU time and memory since.',
         base: '/img/apps/roci-startup',
         widths: [960, 1920],
         width: 1920,
@@ -108,7 +112,10 @@ export const APPS: App[] = [
         alt: 'ROCI’s Startup page: six apps that start at sign-in, the costliest first, and two that are turned off',
       },
     ],
+    online:
+      'To check GitHub for a new version, and to open a web search when you click one on its Startup page.',
     privacy: 'https://github.com/nerdstep/roci#privacy',
+    license: 'MIT',
     repo: 'nerdstep/roci',
     versionFile: 'latest.json',
     installers: { windows: 'ROCI_{version}_x64-setup.exe' },
@@ -117,13 +124,13 @@ export const APPS: App[] = [
     slug: 'tightbeam',
     name: 'Tightbeam',
     question: 'Can two of us chat privately at home?',
-    line: 'Private chat between two people on the same network.',
+    line: 'Private chat for two people on the same network.',
     about:
-      'Two computers at home or in the office find each other, pair once, and talk directly over an encrypted connection. Messages, pictures and files go straight from one to the other, and each side keeps its own history.',
+      'Two computers at home or at the office find each other, pair once, and talk directly over an encrypted connection. Messages, pictures and files go straight from one to the other, and each side keeps its own history.',
     facts: [
-      'No server and no account',
+      'No account, and no company in the middle',
       'Messages never leave your network',
-      'Files up to 1 GB, sent straight across',
+      'Sends files up to 1 GB straight across',
     ],
     icon: '/img/apps/tightbeam.svg',
     screens: [
@@ -141,7 +148,7 @@ export const APPS: App[] = [
         id: 'chat',
         name: 'A conversation',
         caption:
-          'Replies, reactions, edits and pictures, with a receipt once the other person has seen a message.',
+          'Replies, reactions, edits and pictures. A receipt shows when the other person has seen a message.',
         base: '/img/apps/tightbeam-chat',
         widths: [560, 1120],
         width: 1120,
@@ -151,7 +158,7 @@ export const APPS: App[] = [
       {
         id: 'pairing',
         name: 'Pairing',
-        caption: 'The two apps find each other on your network. You pair once.',
+        caption: 'The apps find each other on your network, and you pair them once.',
         base: '/img/apps/tightbeam-pairing',
         widths: [560, 1120],
         width: 1120,
@@ -161,7 +168,7 @@ export const APPS: App[] = [
       {
         id: 'light',
         name: 'In light',
-        caption: 'Light or dark as your computer is, or always one of them.',
+        caption: 'Follows your computer’s light or dark setting, or stays on the one you pick.',
         base: '/img/apps/tightbeam-light',
         widths: [560, 1120],
         width: 1120,
@@ -169,7 +176,10 @@ export const APPS: App[] = [
         alt: 'The same Tightbeam conversation in the light theme',
       },
     ],
+    online:
+      'To check GitHub for a new version. Messages and files travel only between the two computers, on your own network.',
     privacy: 'https://github.com/nerdstep/tightbeam#how-it-works',
+    license: 'MIT',
     repo: 'nerdstep/tightbeam',
     versionFile: 'latest.json',
     installers: {
@@ -180,10 +190,10 @@ export const APPS: App[] = [
   {
     slug: 'tycho',
     name: 'Tycho',
-    question: 'What’s in my music collection that I’ve forgotten?',
-    line: 'A music player for rediscovering a collection you already own.',
+    question: 'What have I forgotten in my music collection?',
+    line: 'A music player that brings back the albums you forgot you own.',
     about:
-      'Give it the folders your music is in. Every track starts as an uncharted star; playing it charts it, and the ones you neglect slowly fade. Once a day it offers one forgotten album and says why it’s worth another listen.',
+      'Point it at the folders your music is in. Every track starts as an uncharted star: play it and it’s charted, neglect it and it slowly fades. Once a day Tycho offers one forgotten album and tells you why it’s worth another listen.',
     facts: [
       'Your library and listening history stay on your computer',
       'Plays MP3, AAC, FLAC and Ogg Vorbis',
@@ -195,22 +205,23 @@ export const APPS: App[] = [
         id: 'stars',
         name: 'Star field',
         caption:
-          'Your whole collection as a sky: the oldest music in the middle, the newest at the rim.',
+          'Your whole collection as a sky. What you’ve heard lately shines in the middle, and what you’ve forgotten drifts to the rim.',
         base: '/img/apps/tycho',
         widths: [960, 1920],
         width: 1920,
         height: 1200,
-        alt: 'Tycho’s star field: a music collection drawn as a galaxy, with one album marked as today’s signal and a track playing',
+        alt: 'Tycho’s star field: a music collection drawn as a galaxy, with one album marked as today’s signal and Daft Punk’s Random Access Memories playing',
       },
       {
         id: 'albums',
         name: 'Albums',
-        caption: 'Every album, with today’s signal beside it: one forgotten album a day, and why.',
+        caption:
+          'Every album you own, and beside them today’s signal: one forgotten album, and the reason to play it.',
         base: '/img/apps/tycho-albums',
         widths: [960, 1920],
         width: 1920,
         height: 1200,
-        alt: 'Tycho’s album grid, with today’s signal offering Tago Mago by Can',
+        alt: 'Tycho’s album grid, with today’s signal offering Black Holes & Revelations by Muse',
       },
       {
         id: 'album',
@@ -221,7 +232,7 @@ export const APPS: App[] = [
         widths: [960, 1920],
         width: 1920,
         height: 1200,
-        alt: 'Tycho’s page for one album, its tracks listed with a star for each and when it was last heard',
+        alt: 'Tycho’s page for Pink Floyd’s Dark Side of the Moon, its tracks listed with a star for each and when it was last heard',
       },
       {
         id: 'tidy',
@@ -232,10 +243,13 @@ export const APPS: App[] = [
         widths: [960, 1920],
         width: 1920,
         height: 1200,
-        alt: 'Tycho’s Tidy up, asking when an album came out and suggesting a year found at MusicBrainz',
+        alt: 'Tycho’s Tidy up, asking when Amy Winehouse’s Back to Black came out and suggesting 2006, found at MusicBrainz',
       },
     ],
+    online:
+      'To check GitHub for a new version, and to look up an album by its name once you’ve said it may.',
     privacy: 'https://github.com/nerdstep/tycho#privacy',
+    license: 'MIT',
     repo: 'nerdstep/tycho',
     versionFile: 'latest.json',
     installers: {
@@ -260,7 +274,7 @@ export const APPS: App[] = [
       {
         id: 'icons',
         name: 'Icons',
-        caption: 'Each icon previewed at the size its platform uses.',
+        caption: 'Every icon, shown at the size its platform will use it.',
         base: '/img/apps/manifesto',
         widths: [800, 1280],
         width: 1280,
@@ -270,6 +284,8 @@ export const APPS: App[] = [
     ],
     needs: { windows: 'Windows, 64-bit' },
     afterDownload: 'The download is a zip. Extract all of it, then run Manifesto-Setup.exe.',
+    online: 'Never.',
+    license: 'MIT',
     repo: 'nerdstep/manifesto',
     versionFile: 'stable-win-x64-update.json',
     installers: { windows: 'win-x64-Manifesto-Setup.zip' },
@@ -347,4 +363,24 @@ export function versionIn(text: string): string | null {
   const { version } = file
   // It goes into a URL, so it has to look like a version and nothing else.
   return typeof version === 'string' && /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(version) ? version : null
+}
+
+/** Reads a repo's star count out of GitHub's answer about it. `null` if it isn't there. */
+export function starsIn(text: string): number | null {
+  let repo: unknown
+  try {
+    repo = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (typeof repo !== 'object' || repo === null || !('stargazers_count' in repo)) return null
+  const { stargazers_count: stars } = repo
+  return typeof stars === 'number' && Number.isInteger(stars) && stars >= 0 ? stars : null
+}
+
+/** A count as a button has room for it: 950, 1.2K, 34K. */
+export function compact(count: number): string {
+  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
+    count,
+  )
 }

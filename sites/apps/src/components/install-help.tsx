@@ -1,29 +1,27 @@
 import { APPS } from '@/lib/apps'
-import { listed } from '@/lib/site'
 
 /** What the first run looks like, and when the apps go online. Said before it's met. */
 export function InstallHelp() {
-  const noted = APPS.filter((app) => app.privacy)
-  const without = APPS.filter((app) => !app.privacy)
   return (
     <div className="mx-auto grid w-full max-w-[84rem] gap-x-16 gap-y-14 px-5 pt-20 pb-24 sm:px-8 lg:grid-cols-2 lg:pt-28">
-      <section aria-labelledby="before-you-install">
-        <h2 id="before-you-install" className="text-2xl font-semibold tracking-[-0.02em]">
-          Before you install
+      <section aria-labelledby="first-run">
+        <h2 id="first-run" className="text-2xl font-semibold tracking-[-0.02em]">
+          Expect a warning the first time
         </h2>
         <p className="mt-3 max-w-[60ch] text-pretty text-muted-foreground">
-          These apps aren’t signed with a paid certificate, so your computer stops and asks the
-          first time you open one. If you trust the app, this is how to go on.
+          Signing an app costs money every year, and these apps are free. So Windows and macOS stop
+          and warn you the first time you open one. The warning means the app is unsigned, not that
+          anything was found in it. Here’s how to go on.
         </p>
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           <Steps
             system="On Windows"
             steps={[
               <>
-                Run the installer you downloaded. It ends in <code>-setup.exe</code>.
+                Run the installer you downloaded. Its name ends in <code>-setup.exe</code>.
               </>,
               <>
-                If Windows says it protected your PC, choose <b>More info</b>.
+                When Windows says it protected your PC, choose <b>More info</b>.
               </>,
               <>
                 Choose <b>Run anyway</b>.
@@ -36,7 +34,7 @@ export function InstallHelp() {
               <>
                 Open the <code>.dmg</code> and drag the app to Applications.
               </>,
-              <>Open the app once. macOS will refuse.</>,
+              <>Open the app. macOS will refuse, once.</>,
               <>
                 Go to <b>System Settings</b>, then <b>Privacy &amp; Security</b>, and choose{' '}
                 <b>Open Anyway</b>.
@@ -50,37 +48,34 @@ export function InstallHelp() {
         <h2 id="what-stays" className="text-2xl font-semibold tracking-[-0.02em]">
           What stays on your computer
         </h2>
-        <div className="mt-3 max-w-[60ch] space-y-4 text-pretty text-muted-foreground">
-          <p>
-            None of these apps needs an account.{' '}
-            <span className="text-foreground">
-              {listed(noted.map((app) => app.name))} collect nothing about you or your computer
-            </span>
-            : your messages, your music and what your PC is doing stay where they are.
-          </p>
-          <p>
-            Those three check GitHub for an update, which tells GitHub your IP address and which app
-            you use. Beyond that they go online only when you ask: ROCI opens a web search from its
-            Startup page when you click it, and Tycho looks up an album’s details once you’ve said
-            it may.
-          </p>
-          <p>
-            Each of them says exactly when it goes online:{' '}
-            {noted.map((app, index) => (
-              <span key={app.slug}>
-                {index > 0 && (index === noted.length - 1 ? ' and ' : ', ')}
-                <a
-                  href={app.privacy}
-                  className="text-foreground underline decoration-input transition-colors hover:decoration-foreground"
-                >
-                  {app.name}
-                </a>
-              </span>
-            ))}
-            . {listed(without.map((app) => app.name))} {without.length === 1 ? 'has' : 'have'} no
-            such note yet, so this page makes no promise for {without.length === 1 ? 'it' : 'them'}.
-          </p>
-        </div>
+        <p className="mt-3 max-w-[60ch] text-pretty text-muted-foreground">
+          No app here has an account to sign in to, and none collects anything about you or your
+          computer. Your music, your messages and what your PC is doing stay with you. This is every
+          time one of them goes online:
+        </p>
+        <dl className="mt-6 max-w-[60ch] space-y-3 text-[0.95rem]">
+          {APPS.map((app) => (
+            <div key={app.slug} className="flex gap-4">
+              <dt className="w-24 shrink-0 font-medium">
+                {app.privacy ? (
+                  <a
+                    href={app.privacy}
+                    className="underline decoration-input transition-colors hover:decoration-foreground"
+                  >
+                    {app.name}
+                  </a>
+                ) : (
+                  app.name
+                )}
+              </dt>
+              <dd className="text-pretty text-muted-foreground">{app.online}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 max-w-[60ch] text-pretty text-muted-foreground">
+          A version check shows GitHub your IP address and which app is asking. The code is public,
+          so you can check all of this and not just trust it.
+        </p>
       </section>
     </div>
   )

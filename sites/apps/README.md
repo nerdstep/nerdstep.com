@@ -12,6 +12,7 @@ It wears the apps' own look. The theme, the fonts and the button come from [Medi
 - **Each app has its own address,** such as `/tycho`, and each of its screenshots too: `/tycho?screen=albums`.
 - **Download links never go out of date.** `/get/tycho/windows` redirects to the newest installer. The Worker reads the version from a small file that every release carries (`releases/latest/download/latest.json` on GitHub), and keeps the answer for ten minutes. That address isn't part of GitHub's API, so it isn't held to the API's hourly limit. If the version can't be found, the link goes to the app's releases page instead.
 - **The visitor's own system comes first** on the download buttons. The Worker reads it from the browser's user agent.
+- **Each app shows its stars on GitHub.** This one does ask GitHub's API, which answers an address 60 times an hour, and a Worker shares its addresses with others. So the Worker asks at most once an hour for each app and falls back on the last answer when GitHub refuses. To give it an allowance of its own, set a token as a secret: `bunx wrangler secret put GITHUB_TOKEN`. A fine-grained token with no permissions is enough, since the repos are public.
 
 ## Running it
 
@@ -27,4 +28,4 @@ Or `bun run dev`, `bun run lint` and `bun run test` in this folder.
 
 ## Screenshots
 
-Every screenshot shows made-up data. ROCI's, Tightbeam's and Tycho's are taken from each app's UI running in a browser with a stand-in for its data. They're WebP at two widths, named `<name>-<width>.webp`.
+ROCI's, Tightbeam's and Tycho's screenshots are taken from each app's UI running in a browser with a stand-in for its data. ROCI's and Tightbeam's data is made up. Tycho's shows real albums, artists and covers with a made-up listening history. They're WebP at two widths, named `<name>-<width>.webp`.

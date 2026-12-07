@@ -32,7 +32,7 @@ interface Kept {
 }
 
 /** A Worker's own cache, which the browser's `CacheStorage` doesn't have. */
-function workerCache(): Cache | null {
+export function workerCache(): Cache | null {
   return 'default' in caches && caches.default instanceof Cache ? caches.default : null
 }
 

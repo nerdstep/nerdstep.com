@@ -1,10 +1,13 @@
 import { cn } from '@nerdstep/medina/lib/utils'
 import { buttonVariants } from '@nerdstep/medina/ui/button'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Check, Download } from 'lucide-react'
+import { ArrowUpRight, Check, Download, Star } from 'lucide-react'
+import { useEffect } from 'react'
 
 import {
   type App,
+  APPS,
+  compact,
   needsOf,
   releasesPage,
   type Screen,
@@ -16,6 +19,7 @@ import type { Visit } from '@/lib/visit'
 
 /** The chosen app at full size: its screens on the left, what it is and its downloads beside them. */
 export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit: Visit }) {
+  useWarmPictures(app)
   return (
     <section
       aria-labelledby="app-name"
@@ -38,6 +42,40 @@ export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit:
       </div>
     </section>
   )
+}
+
+const SIZES = '(min-width: 1024px) 62vw, 94vw'
+
+// Pictures already fetched and decoded, by their sources. Held here so the browser keeps them.
+const warmed = new Map<string, HTMLImageElement>()
+
+/**
+ * Once the page is at rest, fetches the pictures a click could ask for next: this app's other
+ * screens, and every other app's first. The stage then changes with its picture already there,
+ * and not a moment after the move has played.
+ */
+function useWarmPictures(app: App) {
+  useEffect(() => {
+    const next = [...app.screens, ...APPS.map((other) => other.screens[0])]
+    const warm = () => {
+      for (const screen of next) {
+        const sources = sourcesOf(screen)
+        if (warmed.has(sources)) continue
+        const picture = new Image()
+        picture.sizes = SIZES
+        picture.srcset = sources
+        warmed.set(sources, picture)
+        // A picture that can't be fetched now is fetched when it's shown.
+        picture.decode().catch(() => warmed.delete(sources))
+      }
+    }
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(warm, 300)
+      return () => clearTimeout(timer)
+    }
+    const idle = requestIdleCallback(warm, { timeout: 1500 })
+    return () => cancelIdleCallback(idle)
+  }, [app])
 }
 
 // A picture this close to 16:10, the shape of most of them.
@@ -72,11 +110,13 @@ function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
           key={screen.id}
           src={`${screen.base}-${screen.widths[0]}.webp`}
           srcSet={sourcesOf(screen)}
-          sizes="(min-width: 1024px) 62vw, 94vw"
+          sizes={SIZES}
           width={screen.width}
           height={screen.height}
           alt={screen.alt}
           fetchPriority="high"
+          // Drawn in the same frame it appears in, so the stage never moves in empty.
+          decoding="sync"
           className={cn(
             'h-auto max-h-full w-auto max-w-full',
             whole ? 'size-full object-cover' : 'shadow-[0_24px_60px_-12px_rgb(0_0_0/0.7)]',
@@ -99,7 +139,7 @@ function Strip({ app, current }: { app: App; current: Screen }) {
         return (
           <Link
             key={screen.id}
-            to="/$app"
+            to="/{-$app}"
             params={{ app: app.slug }}
             // The first screen is the app's own address.
             search={{ screen: index === 0 ? undefined : screen.id }}
@@ -186,9 +226,9 @@ function Words({ app, visit }: { app: App; visit: Visit }) {
           </li>
         ))}
       </ul>
-      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <Out href={`https://github.com/${app.repo}`}>Source on GitHub</Out>
-        <Out href={releasesPage(app)}>What’s new</Out>
+      <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
+        <Source app={app} stars={visit.stars[app.slug]} />
+        <Out href={releasesPage(app)}>{version ? `What’s new in ${version}` : 'What’s new'}</Out>
       </p>
     </div>
   )
@@ -200,7 +240,7 @@ function Downloads({ app, on }: { app: App; on: Visit['on'] }) {
   // what they're on, or the app isn't made for it, no button is marked as theirs.
   const mine = systems.find((system) => system === on)
   const ordered = mine ? [mine, ...systems.filter((system) => system !== mine)] : systems
-  const only = `${app.name} is made for ${systems.map((system) => SYSTEMS[system].name).join(' and ')} only.`
+  const only = `${app.name} runs on ${systems.map((system) => SYSTEMS[system].name).join(' and ')} only.`
   return (
     <div className="mt-6">
       <div className="flex flex-col gap-2.5">
@@ -219,7 +259,7 @@ function Downloads({ app, on }: { app: App; on: Visit['on'] }) {
         ))}
       </div>
       {on === 'phone' && (
-        <Note>These install on a computer. Open this page on yours to get one.</Note>
+        <Note>These apps run on a computer. Open this page on yours to download one.</Note>
       )}
       {(on === 'windows' || on === 'macos') && !mine && <Note>{only}</Note>}
       {app.afterDownload && <Note>{app.afterDownload}</Note>}
@@ -229,6 +269,30 @@ function Downloads({ app, on }: { app: App; on: Visit['on'] }) {
 
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="mt-2.5 text-sm text-pretty text-muted-foreground">{children}</p>
+}
+
+/** The link to an app's source, with its stars on GitHub once it has any. */
+function Source({ app, stars }: { app: App; stars: number | null | undefined }) {
+  return (
+    <a
+      href={`https://github.com/${app.repo}`}
+      className="group inline-flex h-8 items-stretch rounded-lg border border-input text-foreground transition-colors hover:border-muted-foreground"
+    >
+      <span className="flex items-center gap-1.5 px-2.5">
+        <Star
+          aria-hidden
+          className="size-3.5 text-muted-foreground transition-colors group-hover:fill-secondary group-hover:text-secondary"
+        />
+        Source on GitHub
+      </span>
+      {stars ? (
+        <span className="flex items-center border-l border-input px-2.5 text-muted-foreground tabular-nums transition-colors group-hover:border-muted-foreground group-hover:text-foreground">
+          {compact(stars)}
+          <span className="sr-only">{stars === 1 ? ' star' : ' stars'}</span>
+        </span>
+      ) : null}
+    </a>
+  )
 }
 
 function Out({ href, children }: { href: string; children: React.ReactNode }) {

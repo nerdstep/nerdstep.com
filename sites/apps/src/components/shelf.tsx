@@ -13,7 +13,7 @@ export function Shelf({ current }: { current: App }) {
         return (
           <Link
             key={app.slug}
-            to="/$app"
+            to="/{-$app}"
             params={{ app: app.slug }}
             resetScroll={false}
             // Toward the chosen app. Choosing the one already there only changes its screen.

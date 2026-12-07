@@ -1,9 +1,20 @@
+import { APPS } from './apps'
+
+/** "A, B and C", as the rest of the page writes a list. */
+export function listed(names: string[], last = 'and'): string {
+  return names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`
+}
+
 export const SITE = {
-  name: 'Apps by nerdstep',
+  name: 'nerdstep apps',
   url: 'https://apps.nerdstep.com',
-  claim: 'Small apps that stay on your computer.',
-  description:
-    'Desktop apps by Justin Williams for Windows and macOS. Free to use, with their source on GitHub, and none of them needs an account.',
+  claim: 'Small apps that keep to themselves.',
+  title: 'nerdstep apps: small desktop apps that keep to themselves',
+  promise:
+    'Free desktop apps with no account, no ads and nothing collected about you. Their code is on GitHub for anyone to read.',
+  description: `${listed(APPS.map((app) => app.name))}: free desktop apps for Windows and Mac, with no account, no ads and nothing collected about you.`,
   home: 'https://nerdstep.com',
   github: 'https://github.com/nerdstep',
 }
@@ -26,9 +37,4 @@ export function headFor(page: { title: string; description: string; path: string
     ],
     links: [{ rel: 'canonical', href: url }],
   }
-}
-
-/** "A, B and C", as the rest of the page writes a list. */
-export function listed(names: string[]): string {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }

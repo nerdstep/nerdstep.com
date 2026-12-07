@@ -40,12 +40,12 @@ function NotFound() {
     <div className="mx-auto w-full max-w-[84rem] px-5 py-24 sm:px-8">
       <h1 className="text-4xl font-semibold tracking-[-0.02em]">There’s no app at this address.</h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        The apps here are{' '}
+        You may be looking for{' '}
         {APPS.map((app, index) => (
           <span key={app.slug}>
-            {index > 0 && (index === APPS.length - 1 ? ' and ' : ', ')}
+            {index > 0 && (index === APPS.length - 1 ? ' or ' : ', ')}
             <Link
-              to="/$app"
+              to="/{-$app}"
               params={{ app: app.slug }}
               className="text-foreground underline decoration-input transition-colors hover:decoration-foreground"
             >

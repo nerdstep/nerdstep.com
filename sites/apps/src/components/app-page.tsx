@@ -20,8 +20,8 @@ export function AppPage({ app, screen }: { app: App; screen: string | undefined 
           <h1 className="max-w-[20ch] text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.025em] text-balance lg:max-w-none xl:text-[min(4vw,3.5rem)] xl:whitespace-nowrap">
             {SITE.claim}
           </h1>
-          <p className="mt-4 max-w-[52ch] text-lg text-pretty text-muted-foreground xl:mt-0 xl:max-w-[30ch] xl:pb-1.5 xl:text-right xl:text-base xl:text-balance">
-            Free to use, with their source on GitHub. None of them needs an account.
+          <p className="mt-4 max-w-[52ch] text-lg text-pretty text-muted-foreground xl:mt-0 xl:max-w-[44ch] xl:pb-1.5 xl:text-right xl:text-base xl:text-balance">
+            {SITE.promise}
           </p>
         </div>
         <Shelf current={app} />

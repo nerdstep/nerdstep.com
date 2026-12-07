@@ -7,7 +7,8 @@ export function SiteHeader() {
   return (
     <header className="mx-auto flex h-14 w-full max-w-[84rem] items-center justify-between px-5 sm:px-8">
       <Link
-        to="/"
+        to="/{-$app}"
+        params={{ app: undefined }}
         className="flex items-center gap-2.5 rounded-md font-heading text-base whitespace-nowrap sm:text-lg"
       >
         {/* The mark is drawn in white, so it's turned dark on a light page. */}

@@ -2,7 +2,7 @@
 @import "@nerdstep/medina/theme.css";
 
 @theme inline {
-  /* Fast out of the gate, long to settle: how the stage moves. */
+  /* Fast out of the gate, then a short settle: how the stage moves. */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -42,7 +42,9 @@
 
 /* Choosing an app or a screen swaps the stage with a view transition. The page around the
    stage doesn't move, the mark on the shelf slides to the chosen app, and the picture and the
-   words leave and arrive in the direction of the choice. */
+   words leave and arrive in the direction of the choice. It is over in a third of a second,
+   and only opacity and position change, which a browser can do without drawing anything
+   again. */
 .shelf-mark {
   view-transition-name: shelf-mark;
 }
@@ -60,8 +62,10 @@
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-group(shelf-mark) {
-  animation-duration: 380ms;
+::view-transition-group(shelf-mark),
+::view-transition-group(stage-shot),
+::view-transition-group(stage-words) {
+  animation-duration: 240ms;
   animation-timing-function: var(--ease-settle);
 }
 ::view-transition-old(stage-shot),
@@ -77,15 +81,13 @@
 @keyframes stage-leave {
   to {
     opacity: 0;
-    translate: calc(var(--toward) * -32px) 0;
-    filter: blur(6px);
+    translate: calc(var(--toward) * -10px) 0;
   }
 }
 @keyframes stage-arrive {
   from {
     opacity: 0;
-    translate: calc(var(--toward) * 44px) 0;
-    filter: blur(8px);
+    translate: calc(var(--toward) * 16px) 0;
   }
 }
 
@@ -98,20 +100,21 @@ html:active-view-transition-type(prev) {
 html:active-view-transition-type(next, prev) {
   &::view-transition-old(stage-shot),
   &::view-transition-old(stage-words) {
-    animation: 160ms ease-in both stage-leave;
+    animation: 110ms ease-out both stage-leave;
   }
+  /* The new side starts while the old is still leaving, so the stage is never empty. */
   &::view-transition-new(stage-shot) {
-    animation: 460ms var(--ease-settle) 70ms both stage-arrive;
+    animation: 260ms var(--ease-settle) 30ms both stage-arrive;
   }
   &::view-transition-new(stage-words) {
-    animation: 460ms var(--ease-settle) 130ms both stage-arrive;
+    animation: 260ms var(--ease-settle) 60ms both stage-arrive;
   }
 }
 /* Another screen of the same app: the picture fades over, and nothing else changes. */
 html:active-view-transition-type(screen) {
   &::view-transition-old(stage-shot),
   &::view-transition-new(stage-shot) {
-    animation-duration: 220ms;
+    animation-duration: 150ms;
   }
   /* The words are the same on both sides. Only the new ones show, or the two would be drawn
      over each other and glow. */
