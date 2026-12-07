@@ -78,9 +78,12 @@ function useWarmPictures(app: App) {
   }, [app])
 }
 
-// A picture this close to 16:10, the shape of most of them.
-const FRAME = 16 / 10
-const fills = (screen: Screen) => Math.abs(screen.width / screen.height - FRAME) < 0.02
+// The two landscape frames, as width over height: 16:10 is the shape of most pictures, and
+// 5:4 is the frame of an app that has tall windows to show.
+const WIDE = 16 / 10
+const SQUARER = 5 / 4
+const isShaped = (screen: Screen, frame: number) =>
+  Math.abs(screen.width / screen.height - frame) < 0.02
 
 const isTall = (screen: Screen) => screen.height > screen.width
 
@@ -88,20 +91,26 @@ const isTall = (screen: Screen) => screen.height > screen.width
 function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
   // A tall window needs a taller frame, or it would be too small to read. From a tablet up,
   // every screen of that app gets the same frame, so the strip below doesn't move when one
-  // is chosen. A phone has no room for that, and has the strip above the picture instead.
+  // is chosen. A phone has no room for that: there each picture gets the frame nearest its
+  // own shape, and the strip is above the picture instead.
+  const squarer = isShaped(screen, SQUARER)
   const frame = cn(
-    isTall(screen) ? 'aspect-[4/5]' : 'aspect-[16/10]',
+    isTall(screen) ? 'aspect-[4/5]' : squarer ? 'aspect-[5/4]' : 'aspect-[16/10]',
     tall ? 'sm:aspect-[5/4]' : 'sm:aspect-[16/10]',
   )
   // A picture in a frame of its own shape fills it. Any other sits on the desktop as a
-  // window would.
-  const whole = fills(screen) && !tall
+  // window would, inset and with a shadow. Which one it is can differ on a phone.
+  const fills = {
+    phone: !isTall(screen) && (squarer || isShaped(screen, WIDE)),
+    wider: isShaped(screen, tall ? SQUARER : WIDE),
+  }
   return (
     <div className={cn('stage-shot desktop relative overflow-hidden rounded-xl', frame)}>
       <div
         className={cn(
           'absolute inset-0 flex items-center justify-center',
-          !whole && (fills(screen) ? 'sm:p-[4%]' : 'p-[4%]'),
+          !fills.phone && 'max-sm:p-[4%]',
+          !fills.wider && 'sm:p-[4%]',
         )}
       >
         <img
@@ -117,10 +126,12 @@ function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
           fetchPriority="high"
           // Drawn in the same frame it appears in, so the stage never moves in empty.
           decoding="sync"
+          // The corners and the shadow are a window's. One that fills the frame has them
+          // cut off by it.
           className={cn(
-            'h-auto max-h-full w-auto max-w-full',
-            whole ? 'size-full object-cover' : 'shadow-[0_24px_60px_-12px_rgb(0_0_0/0.7)]',
-            !whole && (fills(screen) ? 'sm:rounded-lg' : 'rounded-lg'),
+            'h-auto max-h-full w-auto max-w-full rounded-lg shadow-[0_24px_60px_-12px_rgb(0_0_0/0.7)]',
+            fills.phone && 'max-sm:size-full max-sm:rounded-none max-sm:object-cover',
+            fills.wider && 'sm:size-full sm:rounded-none sm:object-cover',
           )}
         />
       </div>
@@ -164,9 +175,10 @@ function Strip({ app, current }: { app: App; current: Screen }) {
                 width={screen.width}
                 height={screen.height}
                 className={cn(
-                  fills(screen)
-                    ? 'size-full object-cover'
-                    : 'max-h-[82%] w-auto max-w-[82%] rounded-[3px]',
+                  // A tall window is shown whole. Anything else covers the thumbnail.
+                  isTall(screen)
+                    ? 'max-h-[82%] w-auto max-w-[82%] rounded-[3px]'
+                    : 'size-full object-cover',
                 )}
               />
             </span>

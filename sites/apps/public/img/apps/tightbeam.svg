@@ -1,23 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#14183a"/>
-      <stop offset="1" stop-color="#070915"/>
-    </linearGradient>
     <!-- Along the beam, from one dot's edge to the other's, so each dot is solid in its
-         color. Blended in OKLCH with a paler middle: a plain sRGB blend of cyan and
-         orange goes muddy grey halfway. -->
+         color: the cyan and the orange ROCI's and Tycho's icons use. Blended in OKLCH with
+         a paler middle: a plain sRGB blend of cyan and orange goes muddy grey halfway. -->
     <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="128" y1="0" x2="475" y2="0">
       <stop offset="0" stop-color="#7fe3ff"/>
-      <stop offset="0.167" stop-color="#9be8e5"/>
-      <stop offset="0.333" stop-color="#b7e7d3"/>
-      <stop offset="0.5" stop-color="#c7e4c4"/>
-      <stop offset="0.667" stop-color="#d3ddad"/>
-      <stop offset="0.833" stop-color="#e6cf8b"/>
-      <stop offset="1" stop-color="#ffb86b"/>
+      <stop offset="0.167" stop-color="#a1e9e4"/>
+      <stop offset="0.333" stop-color="#c1e6d3"/>
+      <stop offset="0.5" stop-color="#cedec5"/>
+      <stop offset="0.667" stop-color="#d1cfa7"/>
+      <stop offset="0.833" stop-color="#dcb372"/>
+      <stop offset="1" stop-color="#f0833f"/>
     </linearGradient>
   </defs>
-  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- The same flat background as ROCI's and Tycho's icons. -->
+  <rect width="1024" height="1024" rx="224" fill="#14172b"/>
   <!-- Two dots and the beam between them, as one shape: the beam flares into each dot
        along a curve. Drawn along the x axis, then turned into place. The beam is bold
        enough to show in the 16 px tray icon. -->

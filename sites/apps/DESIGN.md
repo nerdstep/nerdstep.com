@@ -305,7 +305,7 @@ The body is a column at least as tall as the window, and the main content grows,
 - The claim wraps to two lines. The sentence under it stays at 1.125rem.
 - Each tab is an icon over a name, centered. The question is hidden below 1024px, so tablets get this form too. The icon is 36px (40px from 1024px).
 - The strip moves above the picture. Pictures on a phone have different heights, and the strip stays put under the thumb while they change.
-- A tall screenshot gets a 4:5 frame and every other one gets 16:10, so the frame's height changes from screen to screen. From 640px, every screen of one app shares a frame.
+- A tall screenshot gets a 4:5 frame, a 5:4 one gets 5:4 and every other one gets 16:10, so the frame's height changes from screen to screen. From 640px, every screen of one app shares a frame.
 - No download button is filled, because the installers are for a computer. A note under the buttons says so.
 - The install help and the footer stack into one column.
 
@@ -317,7 +317,7 @@ There is one shadow in the build.
 
 ### Shadow Vocabulary
 
-- **Window shadow** (`box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.7)`): under a screenshot that sits on the `.desktop` ground as a window. A screenshot that fills its frame has no shadow.
+- **Window shadow** (`box-shadow: 0 24px 60px -12px rgb(0 0 0 / 0.7)`): under a screenshot that sits on the `.desktop` ground as a window. A screenshot that fills its frame has its shadow and corners cut off by the frame.
 
 Nothing else has a shadow: not the stage, the tabs, the buttons or the header.
 
@@ -343,13 +343,15 @@ Borders are 1px in `border`. The stage and the chosen tab have one, and inside t
 
 ### Frame shapes for screenshots
 
-Most screenshots are 16:10. Tightbeam also has tall ones (1120 by 1600).
+Most screenshots are 16:10. Tightbeam's are a 5:4 picture of two windows and three tall ones of a single window (880 by 1200).
+
+A screenshot has to be readable at the size the stage shows it: aim for the app's text at 85% of its real size or more in the 790px-wide frame of a 1440px-wide page. Tightbeam's single windows are taken at 440 by 600 CSS pixels, which the 5:4 frame shows at 95%. Its picture of two windows is drawn for the frame, with each window at 85%.
 
 - **An app whose screenshots are all 16:10** (ROCI, Tycho, Manifesto): the frame is 16:10 and the picture fills it edge to edge, with no inset, radius or shadow of its own.
-- **An app with any tall screenshot** (Tightbeam), from 640px: the frame is 5:4 for every one of its screens, so the strip under it doesn't move when a screen is chosen. Each picture sits in the frame as a window: inset on every side by 4% of the frame's width, with `lg` corners and the window shadow.
-- **The same app on a phone:** a tall screenshot gets a 4:5 frame and sits in it as a window. A 16:10 one gets a 16:10 frame and fills it.
+- **An app with any tall screenshot** (Tightbeam), from 640px: the frame is 5:4 for every one of its screens, so the strip under it doesn't move when a screen is chosen. A 5:4 picture fills the frame. Any other sits in it as a window: inset on every side by 4% of the frame's width, with `lg` corners and the window shadow.
+- **The same app on a phone:** a tall screenshot gets a 4:5 frame and sits in it as a window. A 5:4 or 16:10 one gets a frame of its own shape and fills it.
 
-A picture counts as 16:10 when its width divided by its height is within 0.02 of 1.6.
+A picture counts as 16:10 when its width divided by its height is within 0.02 of 1.6, and as 5:4 when it is within 0.02 of 1.25.
 
 ## Components
 
@@ -376,7 +378,7 @@ The download is Medina's button, sized up. Each one is a link to `/get/<app>/<sy
 
 - **Container:** `card` fill, 1px `border`, square top corners, `2xl` bottom corners. Always dark.
 - **Picture:** see "Frame shapes for screenshots".
-- **The strip:** a row of the app's screens under the picture, 12px down (above it on a phone). It is shown only when the app has more than one screen. Each item is a 112px-wide thumbnail on the `.desktop` ground, 16:10, `md` corners, with the screen's name under it in Label type. A 16:10 screenshot fills its thumbnail. Any other is held to 82% of it with 3px corners. The chosen screen has a 2px `ring` outline and `foreground` text. The others are at 70% opacity with `muted-foreground` text. On hover they go to full opacity, get a 2px `input` outline, and the name turns `foreground`, over 200ms. The strip scrolls sideways when it doesn't fit.
+- **The strip:** a row of the app's screens under the picture, 12px down (above it on a phone). It is shown only when the app has more than one screen. Each item is a 112px-wide thumbnail on the `.desktop` ground, 16:10, `md` corners, with the screen's name under it in Label type. A tall screenshot is held to 82% of its thumbnail with 3px corners. Any other covers it. The chosen screen has a 2px `ring` outline and `foreground` text. The others are at 70% opacity with `muted-foreground` text. On hover they go to full opacity, get a 2px `input` outline, and the name turns `foreground`, over 200ms. The strip scrolls sideways when it doesn't fit.
 - **Caption:** under the picture and the strip, 16px down, in Small type. It starts with the app and screen name ("Tycho, star field.") in `foreground` at 500, then one sentence in `muted-foreground`.
 - **The words:** in order, the app's icon (48px) beside its name; the Line; the About paragraph; the download buttons; the version and what the app needs; a rule; the facts; the source link with the repo's stars, and "What's new in" the current version.
 - **Facts:** a list in Small type. Each row is a 16px `Check` in `success`, then the fact in `card-foreground`.
@@ -420,7 +422,7 @@ Choosing an app or a screen is a link, and the change plays as a view transition
 - **Do** keep the stage and the chosen tab dark in light mode.
 - **Do** fill at most one download button: the one for the visitor's own system. Use Medina's `outline` variant for the rest.
 - **Do** keep download buttons at 48px tall with `xl` corners and 1rem text.
-- **Do** follow "Frame shapes for screenshots": a screenshot either fills a 16:10 frame, or sits on `.desktop` as a window with a 4% inset, `lg` corners and the window shadow.
+- **Do** follow "Frame shapes for screenshots": a screenshot either fills a frame of its own shape, or sits on `.desktop` as a window with a 4% inset, `lg` corners and the window shadow.
 - **Do** give every state of the stage its own link, and move the stage in the direction of the choice.
 - **Do** use `--ease-settle` for movement, and turn all of it off under `prefers-reduced-motion`.
 - **Do** set headings in Oxanium and sentences in DM Sans, at the sizes in the hierarchy.

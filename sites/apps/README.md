@@ -28,4 +28,4 @@ Or `bun run dev`, `bun run lint` and `bun run test` in this folder.
 
 ## Screenshots
 
-ROCI's, Tightbeam's and Tycho's screenshots are taken from each app's UI running in a browser with a stand-in for its data. ROCI's and Tightbeam's data is made up. Tycho's shows real albums, artists and covers with a made-up listening history. They're WebP at two widths, named `<name>-<width>.webp`.
+ROCI's, Tightbeam's and Tycho's screenshots are taken from each app's UI running in a browser with a stand-in for its data. ROCI's and Tightbeam's data is made up. Tycho's shows real albums, artists and covers with a made-up listening history. Tightbeam's picture of two computers is two copies of its UI on a drawn desktop, with drawn title bars. They're WebP at two widths, named `<name>-<width>.webp`.
