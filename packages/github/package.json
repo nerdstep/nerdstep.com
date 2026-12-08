@@ -1,0 +1,30 @@
+{
+  "name": "@nerdstep/github",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "lint": "bun run ts:check && bun run format:check && bun run lint:check",
+    "format": "oxfmt src oxfmt.config.ts",
+    "format:check": "oxfmt --check src oxfmt.config.ts",
+    "lint:check": "oxlint",
+    "ts:check": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "es-toolkit": "catalog:"
+  },
+  "devDependencies": {
+    "@nerdstep/medina": "github:nerdstep/medina#v0.10.0",
+    "@types/bun": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tsrs": "catalog:",
+    "typescript": "catalog:"
+  }
+}

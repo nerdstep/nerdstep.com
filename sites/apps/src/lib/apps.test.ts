@@ -2,14 +2,12 @@ import { expect, test } from 'bun:test'
 
 import {
   APPS,
-  compact,
   findApp,
   installerUrl,
   isSystem,
   leadFor,
   releasesPage,
   screenOf,
-  starsIn,
   systemsOf,
   versionIn,
   visitorFrom,
@@ -101,19 +99,6 @@ test('every screen has a picture at each width it names', async () => {
       }
     }
   }
-})
-
-test('a repo’s stars are read from GitHub’s answer, and anything else is no answer', () => {
-  expect(starsIn('{"name":"tycho","stargazers_count":12}')).toBe(12)
-  expect(starsIn('{"message":"API rate limit exceeded"}')).toBeNull()
-  expect(starsIn('{"stargazers_count":"12"}')).toBeNull()
-  expect(starsIn('<html>')).toBeNull()
-})
-
-test('a count is written as short as a button needs it', () => {
-  expect(compact(2)).toBe('2')
-  expect(compact(950)).toBe('950')
-  expect(compact(1234)).toBe('1.2K')
 })
 
 test('the front page opens on the first app made for the visitor’s system', () => {

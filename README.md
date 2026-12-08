@@ -27,23 +27,25 @@ It runs on the same stack as my mostly.* apps.
 
 ## Running it
 
-The repo is a Bun workspace, with each site in its own folder under `sites/`:
+The repo is a Bun workspace, with each site in its own folder under `sites/` and the code they share under `packages/`:
 
 | Folder | Site | What it is |
 | --- | --- | --- |
 | `sites/www` | [nerdstep.com](https://nerdstep.com) | This one, the honeycomb |
 | `sites/apps` | [apps.nerdstep.com](https://apps.nerdstep.com) | My desktop apps and their downloads. It has its own [README](sites/apps/README.md) |
+| `packages/github` | | Stars on GitHub, asked for by each site's Worker at most once an hour per repo, and shown from 10 up |
 
 ```sh
 bun install
 bun run dev          # nerdstep.com at http://localhost:3100
 bun run dev:apps     # apps.nerdstep.com at http://localhost:3101
-bun run lint         # every site
+bun run lint         # every site and package
+bun run test         # the same, where there are tests
 bun run deploy       # lints, builds and deploys sites/www
-bun run deploy:apps  # the same for sites/apps
+bun run deploy:apps  # the same for sites/apps, with its tests
 ```
 
-CI in [.github/workflows/ci.yml](.github/workflows/ci.yml) lints and builds every site a pull request touches, and a push to `main` also deploys them to Cloudflare. A change to the root `package.json`, `bun.lock` or the workflow runs both sites. You can redeploy one site, or both, from main with the workflow's manual run.
+CI in [.github/workflows/ci.yml](.github/workflows/ci.yml) lints, tests and builds every site a pull request touches, along with the shared packages, and a push to `main` also deploys them to Cloudflare. A change to the root `package.json`, `bun.lock`, anything under `packages/` or the workflow runs both sites. You can redeploy one site, or both, from main with the workflow's manual run.
 
 Both sites send the same security headers, set in each one's `src/start.ts` from its `src/lib/headers.ts`. The two copies differ only in what each page needs to load, so a change to one usually belongs in the other.
 

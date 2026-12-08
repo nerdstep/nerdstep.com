@@ -4,6 +4,9 @@
 // `releases/latest/download/<file>` always answers with the newest one. That address isn't
 // part of GitHub's API, so it isn't held to the API's hourly limit, which a Worker shares
 // with every other Worker on the same addresses.
+import { GITHUB_WAIT } from '@nerdstep/github'
+import { workerCache } from '@nerdstep/github/worker'
+
 import { type App, APPS, versionIn } from './apps'
 
 /** How long an answer is kept, in seconds. A failed lookup is tried again sooner. */
@@ -29,17 +32,6 @@ export async function latestVersion(app: App): Promise<string | null> {
 
 interface Kept {
   version: string | null
-}
-
-/**
- * How long GitHub gets to answer, in milliseconds. The page and the download links wait on
- * these lookups when nothing is kept, so a slow GitHub is treated as no answer.
- */
-export const GITHUB_WAIT = 4000
-
-/** A Worker's own cache, which the browser's `CacheStorage` doesn't have. */
-export function workerCache(): Cache | null {
-  return 'default' in caches && caches.default instanceof Cache ? caches.default : null
 }
 
 async function lookUp(app: App): Promise<string | null> {
