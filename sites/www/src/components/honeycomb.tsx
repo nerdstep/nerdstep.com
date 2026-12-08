@@ -8,16 +8,17 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, useState } from 'react'
 
-import { openSourceProjects, type Project, projects, siteProject } from '@/lib/projects'
+import { otherProjects, type Project, projects, siteProject } from '@/lib/projects'
+import { loadStars } from '@/lib/repo-stars'
 
-import { FEATURED_HUES, HoneycombCell, OSS_HUE, SITE_HUE } from './honeycomb/cells'
+import { FEATURED_HUES, HoneycombCell, OTHER_HUE, SITE_HUE } from './honeycomb/cells'
 import { type GlowHues, HoneycombLayout } from './honeycomb/layout'
 
 // The drawers (and Base UI's drawer with them) load in their own chunk. Nothing
 // needs them until a cell is clicked or a `?p=` link opens one.
 const loadDrawers = () => import('./honeycomb/drawers')
-const OpenSourceDrawer = lazy(() =>
-  loadDrawers().then((module) => ({ default: module.OpenSourceDrawer })),
+const OtherProjectsDrawer = lazy(() =>
+  loadDrawers().then((module) => ({ default: module.OtherProjectsDrawer })),
 )
 const ProjectDetailDrawer = lazy(() =>
   loadDrawers().then((module) => ({ default: module.ProjectDetailDrawer })),
@@ -28,7 +29,7 @@ const glowHues: GlowHues = {
   recipes: FEATURED_HUES[0],
   page: FEATURED_HUES[1],
   garden: FEATURED_HUES[2],
-  oss: OSS_HUE,
+  other: OTHER_HUE,
 }
 
 interface FeaturedEntry {
@@ -39,20 +40,19 @@ interface FeaturedEntry {
 }
 
 // Every project is reachable through `?p=<slug>`. Featured cells open their own
-// detail drawer; open-source projects open the open-source list with that
-// project expanded.
+// detail drawer; the rest open the "other projects" list with that project expanded.
 const featured: FeaturedEntry[] = projects
   .filter((project) => project.slug)
   .map((project, index) => ({
     project,
-    hue: FEATURED_HUES[index] ?? OSS_HUE,
+    hue: FEATURED_HUES[index] ?? OTHER_HUE,
     triggerId: `project-${project.slug}`,
   }))
-const openSourceSlugs = new Set(openSourceProjects.map((project) => project.slug))
+const otherSlugs = new Set(otherProjects.map((project) => project.slug))
 
 export function Honeycomb() {
   const [siteDrawerOpen, setSiteDrawerOpen] = useState(false)
-  const [openSourceOpen, setOpenSourceOpen] = useState(false)
+  const [otherOpen, setOtherOpen] = useState(false)
   const navigate = useNavigate({ from: '/' })
   const { p } = useSearch({ from: '/' })
 
@@ -65,18 +65,18 @@ export function Honeycomb() {
   }
   const shown = selected ?? lastSelected
 
-  const expandedOss = p && openSourceSlugs.has(p) ? p : null
-  const openSourceShown = openSourceOpen || expandedOss !== null
+  const expandedOther = p && otherSlugs.has(p) ? p : null
+  const otherShown = otherOpen || expandedOther !== null
   // Likewise keep the expanded project open while the list animates closed.
-  const [lastExpanded, setLastExpanded] = useState(expandedOss)
-  if (expandedOss !== null && expandedOss !== lastExpanded) {
-    setLastExpanded(expandedOss)
+  const [lastExpanded, setLastExpanded] = useState(expandedOther)
+  if (expandedOther !== null && expandedOther !== lastExpanded) {
+    setLastExpanded(expandedOther)
   }
 
   // Mount the drawers the first time one is wanted, then keep them mounted so
   // they can animate closed.
   const [drawersMounted, setDrawersMounted] = useState(false)
-  if (!drawersMounted && (siteDrawerOpen || openSourceShown || selected)) {
+  if (!drawersMounted && (siteDrawerOpen || otherShown || selected)) {
     setDrawersMounted(true)
   }
 
@@ -85,21 +85,25 @@ export function Honeycomb() {
   }
   // Expanding or collapsing replaces the history entry, so Back leaves the list
   // instead of stepping through every project that was opened in it.
-  const expandOpenSource = (slug: string | null) => {
-    setOpenSourceOpen(true)
+  const expandOther = (slug: string | null) => {
+    setOtherOpen(true)
     setLastExpanded(slug)
     setProjectParam(slug, true)
   }
-  const setOpenSourceDrawer = (open: boolean) => {
-    setOpenSourceOpen(open)
-    if (!open && expandedOss) {
+  const setOtherDrawer = (open: boolean) => {
+    setOtherOpen(open)
+    if (!open && expandedOther) {
       setProjectParam(null, true)
     }
   }
 
-  // Fetch the drawer chunk once the page is idle so the first click is instant.
+  // Fetch the drawer chunk and the repos' stars once the page is idle, so the first click is
+  // instant and its buttons don't grow a count as they appear.
   useEffect(() => {
-    const prefetch = () => void loadDrawers()
+    const prefetch = () => {
+      void loadDrawers()
+      void loadStars()
+    }
     if (typeof requestIdleCallback === 'function') {
       const handle = requestIdleCallback(prefetch)
       return () => cancelIdleCallback(handle)
@@ -110,13 +114,13 @@ export function Honeycomb() {
 
   // Remove stale deep links so renamed or mistyped project slugs do not linger.
   useEffect(() => {
-    if (p && !selected && !expandedOss) {
+    if (p && !selected && !expandedOther) {
       void navigate({
         search: (previous) => ({ ...previous, p: undefined }),
         replace: true,
       })
     }
-  }, [p, selected, expandedOss, navigate])
+  }, [p, selected, expandedOther, navigate])
 
   return (
     <>
@@ -129,22 +133,22 @@ export function Honeycomb() {
             entrance={entrance}
             onSelectProject={(slug) => setProjectParam(slug)}
             onSelectSite={() => setSiteDrawerOpen(true)}
-            onSelectOpenSource={() => setOpenSourceOpen(true)}
+            onSelectOther={() => setOtherOpen(true)}
           />
         )}
       />
       {drawersMounted && (
         <Suspense fallback={null}>
-          <OpenSourceDrawer
-            hue={OSS_HUE}
-            open={openSourceShown}
-            onOpenChange={setOpenSourceDrawer}
-            expanded={openSourceShown ? expandedOss : lastExpanded}
-            onExpandedChange={expandOpenSource}
+          <OtherProjectsDrawer
+            hue={OTHER_HUE}
+            open={otherShown}
+            onOpenChange={setOtherDrawer}
+            expanded={otherShown ? expandedOther : lastExpanded}
+            onExpandedChange={expandOther}
           />
           <ProjectDetailDrawer
             project={shown?.project ?? null}
-            hue={shown?.hue ?? OSS_HUE}
+            hue={shown?.hue ?? OTHER_HUE}
             open={selected !== undefined}
             onClose={() => setProjectParam(null)}
             triggerId={shown?.triggerId ?? null}

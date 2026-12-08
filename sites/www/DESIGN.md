@@ -116,7 +116,7 @@ Near-black charcoal neutrals with a whisper of cool, and four saturated project 
 - **Ember Red** (`hsl(355 70% 55%)`): Mostly Recipes. Its cell glow, rim, icon tile, and drawer accent bar.
 - **Signal Blue** (`hsl(210 70% 55%)`): Mostly Page, in the same roles.
 - **Sprout Green** (`hsl(130 70% 55%)`): Mostly Garden, in the same roles.
-- **Open Violet** (`hsl(270 70% 55%)`): the open-source cell, its list drawer, and every open-source project inside it.
+- **Open Violet** (`hsl(270 70% 55%)`): the "other projects" cell, its list drawer, and every project inside it (the desktop apps, Crumblins, and the open-source libraries and tools).
 
 Cells without a project (logo, intro, connect, location, tagline) take generated hues stepped by the golden angle from a 210° seed (40°, 178°, 315°, 93°, 230°). Those hues appear only in a cell's small kind label and its hover rim.
 
@@ -152,7 +152,7 @@ Every hue is used at two lightnesses. The 55% value is the glow, rim, and accent
 ### Hierarchy
 
 - **Title** (600, 24px, 32px line height, -0.025em): drawer and page titles. A 1.5× step above body.
-- **Name** (600, 16px, -0.025em): an item's name where it heads its own content, such as open-source list rows. Honeycomb cell names use the same face at 14px, rising to 16px from `sm`.
+- **Name** (600, 16px, -0.025em): an item's name where it heads its own content, such as the "other projects" list's rows. Honeycomb cell names use the same face at 14px, rising to 16px from `sm`.
 - **Body** (400, 16px, 1.7 line height, word spacing +0.06em): drawer prose. Held to a 32rem measure (about 60 to 70 characters a line), off-white at 85%, with 16px between paragraphs and `text-wrap: pretty`.
 - **Meta** (400, 14px): secondary copy beside a name or title, such as one-liners, the role, and drawer descriptions. Muted Ink.
 - **Label** (500, 12px, +0.01em): kind labels (lowercase, in the cell's hue), definition terms, status, and stack chips. Color and case tell labels apart, not size.
@@ -223,8 +223,9 @@ Where depth opens, beside the hive rather than over it.
 - **Scrollbar:** thin, in Muted Ink at 35%, with its space reserved so expanding a project doesn't shift the layout.
 - **Motion:** slides in over 450ms on `cubic-bezier(0.22, 1, 0.36, 1)`. The bottom sheet can be swiped down to dismiss.
 
-### Open-Source Accordion
+### Other Projects Accordion
 
+- **Groups:** desktop apps, a game, then libraries and tools, each under a small lowercase Label heading in muted text.
 - **Rows:** app icon, Name, status, and a Meta one-liner. Rows are separated by Hairline dividers.
 - **Opening:** one row open at a time. The plus rotates 45° into an ×, and the panel's height animates over 200ms. The open panel holds the same body as a project drawer.
 
@@ -232,6 +233,7 @@ Where depth opens, beside the hive rather than over it.
 
 - **Primary:** Off-White fill with Hive Charcoal text, 10px corners, padding 8px by 14px, and an arrow icon for external links. It lifts 1px on hover. Focus shows a 2px ring in the project's hue, offset from the surface.
 - **Secondary:** transparent with a Hairline border. Hover fills it with Muted Graphite.
+- **Star count:** whichever button links to a GitHub repo carries the repo's stars after a divider, with a star icon and a compact count (950, 1.2K). It's left out below 10 stars, as on apps.nerdstep.com. The Worker asks GitHub at most once an hour per repo, and the page asks the Worker once, when it's idle.
 - **Social:** a 36px circular icon button with a Hairline border. Hover adds a 2px ring with an offset.
 
 ### Chips

@@ -2,9 +2,9 @@ import { IconMapPin, IconPlus } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 import { Social } from '@/components/social'
-import { intro, openSourceProjects, type Project, projects } from '@/lib/projects'
+import { intro, type Project, projects } from '@/lib/projects'
 
-import { type HoneycombCellId, OPEN_SOURCE_TRIGGER_ID, projectKindLabel } from './catalog'
+import { type HoneycombCellId, OTHER_PROJECTS_TRIGGER_ID, projectKindLabel } from './catalog'
 import { Hex, hueFor } from './hex-cell'
 import { ProjectIcon } from './project-icon'
 
@@ -73,18 +73,21 @@ function ProjectHex({
   )
 }
 
-function OpenSourceHex({ hue, entrance, onSelect }: ContentCellProps & { onSelect: () => void }) {
+function OtherProjectsHex({
+  hue,
+  entrance,
+  onSelect,
+}: ContentCellProps & { onSelect: () => void }) {
   return (
     <Hex
-      id={OPEN_SOURCE_TRIGGER_ID}
+      id={OTHER_PROJECTS_TRIGGER_ID}
       hue={hue}
       entrance={entrance}
       onSelect={onSelect}
-      label="Open the open source projects list"
+      label="Open the list of other projects"
     >
-      <span className="hex-kind type-label lowercase">{projectKindLabel.oss}</span>
-      <span className="mt-1 flex items-center justify-center gap-1 text-sm font-semibold tracking-tight sm:text-base">
-        {openSourceProjects.length} projects
+      <span className="flex items-center justify-center gap-1 text-sm font-semibold tracking-tight sm:text-base">
+        Other projects
         <IconPlus
           aria-hidden
           className="hex-hover-accent size-3.5 text-muted-foreground/60 transition-all duration-200 group-hover:rotate-90 group-focus-visible:rotate-90 in-data-suppress-hover-motion:transition-none sm:size-4"
@@ -165,7 +168,7 @@ interface HoneycombCellProps {
   entrance: boolean
   onSelectProject: (slug: string) => void
   onSelectSite: () => void
-  onSelectOpenSource: () => void
+  onSelectOther: () => void
 }
 
 type HoneycombCellRenderer = (props: Omit<HoneycombCellProps, 'id'>) => ReactNode
@@ -178,7 +181,7 @@ const BLUE = 210
 const GREEN = 130
 const PURPLE = 270
 
-export const OSS_HUE = PURPLE
+export const OTHER_HUE = PURPLE
 /** Hue per featured project, by index in `projects`; shared with its detail drawer. */
 export const FEATURED_HUES = [
   RED, // mostly.recipes
@@ -206,8 +209,8 @@ const cellRenderer: Record<HoneycombCellId, HoneycombCellRenderer> = {
       project={projects[1]}
     />
   ),
-  oss: ({ entrance, onSelectOpenSource }) => (
-    <OpenSourceHex hue={OSS_HUE} entrance={entrance} onSelect={onSelectOpenSource} />
+  other: ({ entrance, onSelectOther }) => (
+    <OtherProjectsHex hue={OTHER_HUE} entrance={entrance} onSelect={onSelectOther} />
   ),
   intro: ({ entrance }) => <IntroHex hue={hueFor(5)} entrance={entrance} />,
   garden: ({ entrance, onSelectProject }) => (
