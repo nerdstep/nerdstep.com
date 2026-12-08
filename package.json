@@ -2,13 +2,31 @@
   "name": "nerdstep",
   "private": true,
   "license": "MIT",
-  "type": "module",
-  "workspaces": [
-    "sites/*"
-  ],
-  "overrides": {
-    "ws": "^8.23.0"
+  "workspaces": {
+    "packages": [
+      "sites/*"
+    ],
+    "catalog": {
+      "@cloudflare/vite-plugin": "^1.72.1",
+      "@tailwindcss/vite": "^4.3.5",
+      "@tanstack/react-router": "^1.171.0",
+      "@tanstack/react-start": "^1.170.1",
+      "@types/bun": "latest",
+      "@types/react": "^19.3.3",
+      "@types/react-dom": "^19.3.0",
+      "@vitejs/plugin-react": "^6.3.1",
+      "oxfmt": "0.82.0",
+      "oxlint": "^1.97.0",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "tailwindcss": "^4.3.5",
+      "tsrs": "7.1.0-rc.2",
+      "typescript": "7.0.2",
+      "vite": "^8.4.2",
+      "wrangler": "^4.171.1"
+    }
   },
+  "type": "module",
   "scripts": {
     "dev": "bun run --cwd sites/www dev",
     "dev:apps": "bun run --cwd sites/apps dev",
@@ -16,5 +34,9 @@
     "lint": "bun run --filter '*' lint",
     "deploy": "bun run --cwd sites/www deploy",
     "deploy:apps": "bun run --cwd sites/apps deploy"
-  }
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  },
+  "packageManager": "bun@1.4.5"
 }

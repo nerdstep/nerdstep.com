@@ -17,7 +17,7 @@ import { seoHead } from '@/lib/seo'
 
 import css from '@/styles/index.css?url'
 
-const { language = 'en', textDirection = 'ltr' } = siteConfig
+const { language, textDirection } = siteConfig
 
 function RootDocument({
   children,
