@@ -6,6 +6,9 @@
   "workspaces": [
     "sites/*"
   ],
+  "overrides": {
+    "ws": "^8.23.0"
+  },
   "scripts": {
     "dev": "bun run --cwd sites/www dev",
     "dev:apps": "bun run --cwd sites/apps dev",
