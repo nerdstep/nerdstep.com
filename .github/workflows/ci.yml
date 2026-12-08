@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to verify and deploy from main
+        required: true
+        type: choice
+        options:
+          - all
+          - www
+          - apps
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Supersede PR checks, but let main finish if it is already deploying.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # One job plans, verifies and deploys. Each site lints and builds in seconds,
+  # so splitting them into jobs would only add setup time.
+  ci:
+    name: Verify and deploy
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # A site runs when a file under sites/<site>/ changes, and every site runs
+      # when the root workspace or this workflow changes. Markdown is skipped.
+      # The shallow checkout lacks the diff base, so fetch only that commit; if
+      # it can't be fetched (a force-push removed it), every site runs.
+      - name: Plan affected sites
+        id: plan
+        env:
+          SELECTED_SITE: ${{ github.event_name == 'workflow_dispatch' && inputs.site || '' }}
+          BEFORE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          all_sites="www apps"
+
+          if [[ -n "$SELECTED_SITE" ]]; then
+            [[ "$SELECTED_SITE" == all ]] && sites="$all_sites" || sites="$SELECTED_SITE"
+            echo "Selected for this manual run: $sites"
+          elif [[ "$BEFORE_SHA" =~ ^0+$ ]] || ! git fetch --no-tags --depth=1 origin "$BEFORE_SHA"; then
+            echo "::warning::No base commit to diff against, so every site runs."
+            sites="$all_sites"
+          else
+            changed="$(git diff --name-only --no-renames "$BEFORE_SHA" "$GITHUB_SHA" | grep -viE '\.md$' || true)"
+            sites=""
+
+            if grep -qE '^(package\.json|bun\.lock|\.github/)' <<< "$changed"; then
+              sites="$all_sites"
+            else
+              for site in $all_sites; do
+                if grep -q "^sites/$site/" <<< "$changed"; then
+                  sites="$sites $site"
+                fi
+              done
+            fi
+
+            echo "Changed files:"
+            echo "${changed:-  (none outside Markdown)}"
+          fi
+
+          sites="$(xargs <<< "$sites")"
+          echo "Sites: ${sites:-none}"
+          echo "sites=$sites" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Bun
+        if: ${{ steps.plan.outputs.sites != '' }}
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        if: ${{ steps.plan.outputs.sites != '' }}
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck, format, lint and test
+        if: ${{ steps.plan.outputs.sites != '' }}
+        env:
+          SITES: ${{ steps.plan.outputs.sites }}
+        run: |
+          for site in $SITES; do
+            echo "::group::Lint $site"
+            bun run --cwd "sites/$site" lint
+            echo "::endgroup::"
+          done
+
+      - name: Build
+        if: ${{ steps.plan.outputs.sites != '' }}
+        env:
+          SITES: ${{ steps.plan.outputs.sites }}
+        run: |
+          for site in $SITES; do
+            echo "::group::Build $site"
+            bun run --cwd "sites/$site" build
+            echo "::endgroup::"
+          done
+
+      # Wrangler reads the config the Cloudflare Vite plugin wrote into each
+      # site's build. Every deploy runs even when another fails, and the step
+      # fails if any did.
+      - name: Deploy
+        if: ${{ steps.plan.outputs.sites != '' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        env:
+          SITES: ${{ steps.plan.outputs.sites }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          failed=""
+
+          for site in $SITES; do
+            echo "::group::Deploy $site"
+            if (cd "sites/$site" && bunx wrangler deploy); then
+              echo "| $site | Deployed |" >> "$RUNNER_TEMP/deploys.md"
+            else
+              failed="$failed $site"
+              echo "| $site | Failed |" >> "$RUNNER_TEMP/deploys.md"
+            fi
+            echo "::endgroup::"
+          done
+
+          {
+            echo "### Deployments"
+            echo ""
+            echo "| Site | Result |"
+            echo "| --- | --- |"
+            cat "$RUNNER_TEMP/deploys.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -n "$failed" ]]; then
+            echo "::error::Deploy failed for:$failed"
+            exit 1
+          fi
