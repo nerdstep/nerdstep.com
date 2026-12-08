@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Along the beam, from one dot's edge to the other's, so each dot is solid in its
+         color: the cyan and the orange ROCI's and Tycho's icons use. Blended in OKLCH with
+         a paler middle: a plain sRGB blend of cyan and orange goes muddy grey halfway. -->
+    <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="128" y1="0" x2="475" y2="0">
+      <stop offset="0" stop-color="#7fe3ff"/>
+      <stop offset="0.167" stop-color="#a1e9e4"/>
+      <stop offset="0.333" stop-color="#c1e6d3"/>
+      <stop offset="0.5" stop-color="#cedec5"/>
+      <stop offset="0.667" stop-color="#d1cfa7"/>
+      <stop offset="0.833" stop-color="#dcb372"/>
+      <stop offset="1" stop-color="#f0833f"/>
+    </linearGradient>
+  </defs>
+  <!-- The same flat background as ROCI's and Tycho's icons. -->
+  <rect width="1024" height="1024" rx="224" fill="#14172b"/>
+  <!-- Two dots and the beam between them, as one shape: the beam flares into each dot
+       along a curve. Drawn along the x axis, then turned into place. The beam is bold
+       enough to show in the 16 px tray icon. -->
+  <path transform="translate(276 700) rotate(-38.54)" fill="url(#beam)"
+        d="M89.96,-91.06 A170,170 0 0 0 209.43,-42.00 L394.03,-42.00 A170,170 0 0 0 513.50,-91.06 A128,128 0 1 1 513.50,91.06 A170,170 0 0 0 394.03,42.00 L209.43,42.00 A170,170 0 0 0 89.96,91.06 A128,128 0 1 1 89.96,-91.06 Z"/>
+</svg>

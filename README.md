@@ -4,7 +4,7 @@ This is my personal corner of the web. I'm Justin, a software engineer in the Sa
 
 **[nerdstep.com](https://nerdstep.com)**
 
-![The nerdstep.com honeycomb on a charcoal background, with cells for Mostly Recipes, Mostly Page, Mostly Garden, open source projects, and me](public/img/hotlink-ok/nerdstep-screenshot.jpg)
+![The nerdstep.com honeycomb on a charcoal background, with cells for Mostly Recipes, Mostly Page, Mostly Garden, open source projects, and me](sites/www/public/img/hotlink-ok/nerdstep-screenshot.jpg)
 
 ## The idea
 
@@ -12,7 +12,7 @@ I wanted something more fun than a résumé page, so the home page is a honeycom
 
 Click a project and a drawer slides in with a screenshot, a short write-up, and links to the live app or the repo. Every project has its own link too, like [nerdstep.com/?p=mostly-recipes](https://nerdstep.com/?p=mostly-recipes).
 
-The design details are documented in [DESIGN.md](DESIGN.md).
+The design details are documented in [DESIGN.md](sites/www/DESIGN.md).
 
 ## How it's built
 
@@ -27,10 +27,23 @@ It runs on the same stack as my mostly.* apps.
 
 ## Running it
 
+The repo is a Bun workspace, with each site in its own folder under `sites/`:
+
+| Folder | Site | What it is |
+| --- | --- | --- |
+| `sites/www` | [nerdstep.com](https://nerdstep.com) | This one, the honeycomb |
+| `sites/apps` | [apps.nerdstep.com](https://apps.nerdstep.com) | My desktop apps and their downloads. It has its own [README](sites/apps/README.md) |
+
 ```sh
 bun install
-bun run dev      # http://localhost:3100
+bun run dev          # nerdstep.com at http://localhost:3100
+bun run dev:apps     # apps.nerdstep.com at http://localhost:3101
+bun run lint         # every site
+bun run deploy       # lints, builds and deploys sites/www
+bun run deploy:apps  # the same for sites/apps
 ```
+
+Both sites send the same security headers, set in each one's `src/start.ts` from its `src/lib/headers.ts`. The two copies differ only in what each page needs to load, so a change to one usually belongs in the other.
 
 ## License
 

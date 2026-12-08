@@ -1,0 +1,40 @@
+import { getRouteApi } from '@tanstack/react-router'
+
+import { type App, screenOf } from '@/lib/apps'
+import { SITE } from '@/lib/site'
+
+import { InstallHelp } from './install-help'
+import { Shelf } from './shelf'
+import { Stage } from './stage'
+import { Widgets } from './widgets'
+
+const root = getRouteApi('__root__')
+
+/** The page for one app: the claim, the shelf with that app chosen, its stage, the widgets and the help. */
+export function AppPage({ app, screen }: { app: App; screen: string | undefined }) {
+  const visit = root.useLoaderData()
+  return (
+    <>
+      <div className="mx-auto w-full max-w-[84rem] px-5 sm:px-8">
+        {/* On a wide screen the claim is one line, with the line under it set off to the right. */}
+        <div className="pt-8 pb-9 lg:pt-6 lg:pb-8 xl:flex xl:items-end xl:justify-between xl:gap-12">
+          <h1 className="max-w-[20ch] text-[clamp(2.1rem,5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.025em] text-balance lg:max-w-none xl:text-[min(4vw,3.5rem)] xl:whitespace-nowrap">
+            {SITE.claim}
+          </h1>
+          <p className="mt-4 max-w-[52ch] text-lg text-pretty text-muted-foreground xl:mt-0 xl:max-w-[44ch] xl:pb-1.5 xl:text-right xl:text-base xl:text-balance">
+            {SITE.promise}
+          </p>
+        </div>
+        <Shelf current={app} />
+        <Stage app={app} screen={screenOf(app, screen)} visit={visit} />
+      </div>
+      <Widgets />
+      <InstallHelp />
+    </>
+  )
+}
+
+/** The `screen` in a link: `/tycho?screen=albums`. */
+export function screenSearch(search: Record<string, unknown>): { screen?: string } {
+  return typeof search.screen === 'string' ? { screen: search.screen } : {}
+}
