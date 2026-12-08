@@ -5,6 +5,7 @@ import {
   compact,
   findApp,
   installerUrl,
+  isSystem,
   releasesPage,
   screenOf,
   starsIn,
@@ -42,6 +43,14 @@ test('an app has no installer for a system it does not run on', () => {
   expect(installerUrl(app('roci'), 'macos', '0.2.1')).toBeNull()
   expect(systemsOf(app('roci'))).toEqual(['windows'])
   expect(systemsOf(app('tycho'))).toEqual(['windows', 'macos'])
+})
+
+test('a system is one the apps are made for, and not a name every object has', () => {
+  expect(isSystem('windows')).toBe(true)
+  expect(isSystem('macos')).toBe(true)
+  for (const name of ['linux', 'toString', 'constructor', '__proto__', 'hasOwnProperty', '']) {
+    expect(isSystem(name)).toBe(false)
+  }
 })
 
 test('a version is read from either kind of version file', () => {

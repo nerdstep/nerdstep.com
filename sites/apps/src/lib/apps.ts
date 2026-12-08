@@ -359,7 +359,8 @@ export function visitorFrom(userAgent: string | undefined): System | 'phone' | n
 }
 
 export function isSystem(value: string): value is System {
-  return value in SYSTEMS
+  // Its own names only: `in` would also say yes to `toString` and the rest every object has.
+  return Object.hasOwn(SYSTEMS, value)
 }
 
 /** The systems an app runs on, in the order the page shows them. */
