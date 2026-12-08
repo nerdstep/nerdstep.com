@@ -27,6 +27,9 @@ export default defineConfig({
   },
   build: {
     emptyOutDir: true,
+    // Vite inlines small assets as data: URLs, and one Manrope subset is small
+    // enough. The CSP's default-src 'self' blocks data: fonts, so fonts stay files.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   environments: {
     client: {

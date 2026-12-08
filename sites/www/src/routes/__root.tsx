@@ -25,7 +25,13 @@ function RootDocument({
   children: React.ReactNode
 }>) {
   return (
-    <html className="dark bg-background" dir={textDirection} lang={language}>
+    // Extensions such as LastPass add attributes to <html> before React loads.
+    <html
+      className="dark bg-background"
+      dir={textDirection}
+      lang={language}
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>
