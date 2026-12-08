@@ -208,7 +208,7 @@ export const APPS: App[] = [
     backdrop: { base: '/img/apps/tightbeam-sky', widths: [800, 1600] },
     online:
       'To check GitHub for a new version. Messages and files travel only between the two computers, on your own network.',
-    privacy: 'https://github.com/nerdstep/tightbeam#how-it-works',
+    privacy: 'https://github.com/nerdstep/tightbeam#privacy',
     license: 'MIT',
     repo: 'nerdstep/tightbeam',
     versionFile: 'latest.json',
