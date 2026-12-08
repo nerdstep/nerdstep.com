@@ -3,24 +3,24 @@ import { Link } from '@tanstack/react-router'
 import { APPS, sourcesOf } from '@/lib/apps'
 import { listed } from '@/lib/site'
 
-const PICTURE = { base: '/img/apps/on-the-desktop', widths: [800, 1600] }
+const PICTURE = { base: '/img/apps/desktop-widgets', widths: [800, 1600] }
 
-/** The panels the apps can put on the desktop, together as they line up there. */
-export function OnTheDesktop() {
-  const apps = APPS.filter((app) => app.panel)
+/** The widgets the apps can put on the desktop, together as they line up there. */
+export function Widgets() {
+  const apps = APPS.filter((app) => app.widget)
   return (
     <section
-      aria-labelledby="on-the-desktop"
+      aria-labelledby="widgets"
       className="mx-auto grid w-full max-w-[84rem] items-center gap-x-16 gap-y-10 px-5 pt-20 sm:px-8 lg:grid-cols-2 lg:pt-28"
     >
       <div>
-        <h2 id="on-the-desktop" className="text-2xl font-semibold tracking-[-0.02em]">
-          On your desktop, behind your windows
+        <h2 id="widgets" className="text-2xl font-semibold tracking-[-0.02em]">
+          Widgets for your desktop
         </h2>
         <p className="mt-3 max-w-[60ch] text-pretty text-muted-foreground">
-          On Windows, {listed(apps.map((app) => app.name))} can each put a small panel on your
-          desktop. Each is off until you turn it on. Turn on more than one and they line up in the
-          same corner.
+          On Windows, {listed(apps.map((app) => app.name))} can each put a small widget on your
+          desktop, behind your windows. Each is off until you turn it on. Turn on more than one and
+          they line up in the same corner.
         </p>
         <dl className="mt-6 max-w-[60ch] space-y-4 text-[0.95rem]">
           {apps.map((app) => (
@@ -31,19 +31,19 @@ export function OnTheDesktop() {
                   <Link
                     to="/{-$app}"
                     params={{ app: app.slug }}
-                    search={{ screen: 'desktop' }}
+                    search={{ screen: 'widget' }}
                     className="underline decoration-input transition-colors hover:decoration-foreground"
                   >
                     {app.name}
                   </Link>
                 </dt>
-                <dd className="text-pretty text-muted-foreground">{app.panel}</dd>
+                <dd className="text-pretty text-muted-foreground">{app.widget}</dd>
               </div>
             </div>
           ))}
         </dl>
       </div>
-      {/* On a phone the picture is cut to the corner the panels are in, so they stay readable. */}
+      {/* On a phone the picture is cut to the corner the widgets are in, so they stay readable. */}
       <img
         src={`${PICTURE.base}-${PICTURE.widths[0]}.webp`}
         srcSet={sourcesOf(PICTURE)}
@@ -51,7 +51,7 @@ export function OnTheDesktop() {
         width={1600}
         height={1000}
         loading="lazy"
-        alt="A corner of a Windows desktop with three small panels lined up: Tightbeam’s says Sam is typing, Tycho’s is playing Get Lucky by Daft Punk, and ROCI’s shows the load of the CPU, GPU, memory and video memory"
+        alt="A corner of a Windows desktop with three small widgets lined up: Tightbeam’s says Sam is typing, Tycho’s is playing Get Lucky by Daft Punk, and ROCI’s shows the load of the CPU, GPU, memory and video memory"
         className="aspect-[4/5] w-full rounded-xl object-cover object-right-bottom sm:aspect-[16/10]"
       />
     </section>

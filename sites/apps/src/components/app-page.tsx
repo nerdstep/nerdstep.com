@@ -4,13 +4,13 @@ import { type App, screenOf } from '@/lib/apps'
 import { SITE } from '@/lib/site'
 
 import { InstallHelp } from './install-help'
-import { OnTheDesktop } from './on-the-desktop'
 import { Shelf } from './shelf'
 import { Stage } from './stage'
+import { Widgets } from './widgets'
 
 const root = getRouteApi('__root__')
 
-/** The page for one app: the claim, the shelf with that app chosen, its stage, the panels and the help. */
+/** The page for one app: the claim, the shelf with that app chosen, its stage, the widgets and the help. */
 export function AppPage({ app, screen }: { app: App; screen: string | undefined }) {
   const visit = root.useLoaderData()
   return (
@@ -28,7 +28,7 @@ export function AppPage({ app, screen }: { app: App; screen: string | undefined 
         <Shelf current={app} />
         <Stage app={app} screen={screenOf(app, screen)} visit={visit} />
       </div>
-      <OnTheDesktop />
+      <Widgets />
       <InstallHelp />
     </>
   )
