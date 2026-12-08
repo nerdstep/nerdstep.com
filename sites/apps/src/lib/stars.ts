@@ -7,7 +7,7 @@
 import { env } from 'cloudflare:workers'
 
 import { type App, APPS, starsIn } from './apps'
-import { workerCache } from './releases'
+import { GITHUB_WAIT, workerCache } from './releases'
 
 const MINUTE = 60_000
 /** How long before GitHub is asked again, in milliseconds. Sooner when it has never answered. */
@@ -49,6 +49,7 @@ async function lookUp(app: App): Promise<number | null> {
         'user-agent': 'apps.nerdstep.com',
         ...(token && { authorization: `Bearer ${token}` }),
       },
+      signal: AbortSignal.timeout(GITHUB_WAIT),
     })
     return answer.ok ? starsIn(await answer.text()) : null
   } catch {

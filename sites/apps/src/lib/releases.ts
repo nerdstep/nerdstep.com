@@ -31,6 +31,12 @@ interface Kept {
   version: string | null
 }
 
+/**
+ * How long GitHub gets to answer, in milliseconds. The page and the download links wait on
+ * these lookups when nothing is kept, so a slow GitHub is treated as no answer.
+ */
+export const GITHUB_WAIT = 4000
+
 /** A Worker's own cache, which the browser's `CacheStorage` doesn't have. */
 export function workerCache(): Cache | null {
   return 'default' in caches && caches.default instanceof Cache ? caches.default : null
@@ -40,7 +46,7 @@ async function lookUp(app: App): Promise<string | null> {
   try {
     const answer = await fetch(
       `https://github.com/${app.repo}/releases/latest/download/${app.versionFile}`,
-      { headers: { 'user-agent': 'apps.nerdstep.com' } },
+      { headers: { 'user-agent': 'apps.nerdstep.com' }, signal: AbortSignal.timeout(GITHUB_WAIT) },
     )
     return answer.ok ? versionIn(await answer.text()) : null
   } catch {
