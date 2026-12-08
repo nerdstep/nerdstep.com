@@ -239,7 +239,7 @@ The theme has more tokens that this page does not use: `popover` and `popover-fo
 
 These are hard-coded. They are not tokens.
 
-- **The `.desktop` ground** (`src/styles.css`): `linear-gradient(#0a0c1c, #060711)` with `radial-gradient(120% 90% at 50% -10%, #1a2148 0%, transparent 60%)` over it. It is a near-black navy, lighter at the top. Both ends of the gradient are darker than Medina's dark `background`. It is the ground of the picture frame and of every thumbnail in the strip.
+- **The `.desktop` ground** (`src/styles.css`): `linear-gradient(#0a0c1c, #060711)` with `radial-gradient(120% 90% at 50% -10%, #1a2148 0%, transparent 60%)` over it. It is a near-black navy, lighter at the top. Both ends of the gradient are darker than Medina's dark `background`. It is the ground of the picture frame and of every thumbnail in the strip. An app's backdrop, when it has one, covers it (see Frame shapes for screenshots).
 - **The window shadow** (`src/components/stage.tsx`): black at 70%, `rgb(0 0 0 / 0.7)`. See Elevation & Depth.
 - **Selected text** (`src/styles.css`): `color-mix(in oklch, var(--primary) 55%, transparent)` behind `primary-foreground` text. It is made from Medina's tokens, so it follows them.
 
@@ -343,12 +343,13 @@ Borders are 1px in `border`. The stage and the chosen tab have one, and inside t
 
 ### Frame shapes for screenshots
 
-Most screenshots are 16:10. Tightbeam's are a 5:4 picture of two windows and three tall ones of a single window (880 by 1200).
+Most screenshots are 16:10. Tightbeam's are a 5:4 picture of two windows and three tall ones of a single window (880 by 1232).
 
-A screenshot has to be readable at the size the stage shows it: aim for the app's text at 85% of its real size or more in the 790px-wide frame of a 1440px-wide page. Tightbeam's single windows are taken at 440 by 600 CSS pixels, which the 5:4 frame shows at 95%. Its picture of two windows is drawn for the frame, with each window at 85%.
+A screenshot has to be readable at the size the stage shows it: aim for the app's text at 85% of its real size or more in the 790px-wide frame of a 1440px-wide page. Tightbeam's single windows are taken at 440 by 616 CSS pixels, title bar included, which the 5:4 frame shows at 92%. Its picture of two windows is drawn for the frame, with each window at 85%.
 
 - **An app whose screenshots are all 16:10** (ROCI, Tycho, Manifesto): the frame is 16:10 and the picture fills it edge to edge, with no inset, radius or shadow of its own.
 - **An app with any tall screenshot** (Tightbeam), from 640px: the frame is 5:4 for every one of its screens, so the strip under it doesn't move when a screen is chosen. A 5:4 picture fills the frame. Any other sits in it as a window: inset on every side by 4% of the frame's width, with `lg` corners and the window shadow.
+- **An app with a backdrop** (Tightbeam): its backdrop covers the `.desktop` ground of the frame, so a window sits on that picture. Tightbeam's is the starry sky of its two-window picture, without the windows, so the sky stays put while the screens change. In the strip, the backdrop is behind each tall thumbnail.
 - **The same app on a phone:** a tall screenshot gets a 4:5 frame and sits in it as a window. A 5:4 or 16:10 one gets a frame of its own shape and fills it.
 
 A picture counts as 16:10 when its width divided by its height is within 0.02 of 1.6, and as 5:4 when it is within 0.02 of 1.25.
@@ -422,7 +423,7 @@ Choosing an app or a screen is a link, and the change plays as a view transition
 - **Do** keep the stage and the chosen tab dark in light mode.
 - **Do** fill at most one download button: the one for the visitor's own system. Use Medina's `outline` variant for the rest.
 - **Do** keep download buttons at 48px tall with `xl` corners and 1rem text.
-- **Do** follow "Frame shapes for screenshots": a screenshot either fills a frame of its own shape, or sits on `.desktop` as a window with a 4% inset, `lg` corners and the window shadow.
+- **Do** follow "Frame shapes for screenshots": a screenshot either fills a frame of its own shape, or sits on `.desktop` or the app's backdrop as a window with a 4% inset, `lg` corners and the window shadow.
 - **Do** give every state of the stage its own link, and move the stage in the direction of the choice.
 - **Do** use `--ease-settle` for movement, and turn all of it off under `prefers-reduced-motion`.
 - **Do** set headings in Oxanium and sentences in DM Sans, at the sizes in the hierarchy.

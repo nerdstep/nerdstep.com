@@ -29,7 +29,12 @@ export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit:
         {/* On a phone the strip comes first, so it stays put under the thumb while pictures of
             different heights change below it. */}
         <figure className="flex min-w-0 flex-col">
-          <Picture key={app.slug} screen={screen} tall={app.screens.some(isTall)} />
+          <Picture
+            key={app.slug}
+            screen={screen}
+            tall={app.screens.some(isTall)}
+            backdrop={app.backdrop}
+          />
           {app.screens.length > 1 && <Strip app={app} current={screen} />}
           <figcaption className="mt-4 text-sm text-pretty text-muted-foreground">
             <span className="font-medium text-foreground">
@@ -88,7 +93,15 @@ const isShaped = (screen: Screen, frame: number) =>
 const isTall = (screen: Screen) => screen.height > screen.width
 
 /** `tall` when any of the app's screens is a tall window. */
-function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
+function Picture({
+  screen,
+  tall,
+  backdrop,
+}: {
+  screen: Screen
+  tall: boolean
+  backdrop: App['backdrop']
+}) {
   // A tall window needs a taller frame, or it would be too small to read. From a tablet up,
   // every screen of that app gets the same frame, so the strip below doesn't move when one
   // is chosen. A phone has no room for that: there each picture gets the frame nearest its
@@ -106,6 +119,16 @@ function Picture({ screen, tall }: { screen: Screen; tall: boolean }) {
   }
   return (
     <div className={cn('stage-shot desktop relative overflow-hidden rounded-xl', frame)}>
+      {/* Kept under a picture that fills the frame too, so it's there when a window is chosen. */}
+      {backdrop && (
+        <img
+          src={`${backdrop.base}-${backdrop.widths[0]}.webp`}
+          srcSet={sourcesOf(backdrop)}
+          sizes={SIZES}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
       <div
         className={cn(
           'absolute inset-0 flex items-center justify-center',
@@ -167,6 +190,14 @@ function Strip({ app, current }: { app: App; current: Screen }) {
                   ? 'outline-ring'
                   : 'opacity-70 outline-transparent group-hover:opacity-100 group-hover:outline-input',
               )}
+              // A tall window sits on the app's backdrop here too.
+              style={
+                app.backdrop && isTall(screen)
+                  ? {
+                      background: `center / cover url(${app.backdrop.base}-${app.backdrop.widths[0]}.webp)`,
+                    }
+                  : undefined
+              }
             >
               <img
                 src={`${screen.base}-${screen.widths[0]}.webp`}

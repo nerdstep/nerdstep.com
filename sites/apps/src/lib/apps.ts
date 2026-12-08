@@ -41,6 +41,8 @@ export interface App {
   icon: string
   /** Its screenshots. The first is the one the stage opens on. */
   screens: Screen[]
+  /** A picture for its single windows to sit on, in place of the plain desktop. */
+  backdrop?: Pick<Screen, 'base' | 'widths'>
   /** What it needs on a system, where that differs from `SYSTEMS`. */
   needs?: Partial<Record<System, string>>
   /** What to do with the download, when it isn't an installer to run as it is. */
@@ -152,7 +154,7 @@ export const APPS: App[] = [
         base: '/img/apps/tightbeam-chat',
         widths: [440, 880],
         width: 880,
-        height: 1200,
+        height: 1232,
         alt: 'A Tightbeam conversation between Alex and Sam about a hike, with a quoted reply, an edited message, a reaction and a picture',
       },
       {
@@ -162,7 +164,7 @@ export const APPS: App[] = [
         base: '/img/apps/tightbeam-pairing',
         widths: [440, 880],
         width: 880,
-        height: 1200,
+        height: 1232,
         alt: 'Tightbeam’s Pair screen, listing two people nearby on the network, each with a Pair button',
       },
       {
@@ -172,10 +174,12 @@ export const APPS: App[] = [
         base: '/img/apps/tightbeam-light',
         widths: [440, 880],
         width: 880,
-        height: 1200,
+        height: 1232,
         alt: 'The same Tightbeam conversation in the light theme',
       },
     ],
+    // The sky of its first screenshot, without the windows.
+    backdrop: { base: '/img/apps/tightbeam-sky', widths: [800, 1600] },
     online:
       'To check GitHub for a new version. Messages and files travel only between the two computers, on your own network.',
     privacy: 'https://github.com/nerdstep/tightbeam#how-it-works',
@@ -302,7 +306,7 @@ export function screenOf(app: App, id: string | undefined): Screen {
 }
 
 /** The `srcset` for a screen's picture. */
-export function sourcesOf(screen: Screen): string {
+export function sourcesOf(screen: Pick<Screen, 'base' | 'widths'>): string {
   return screen.widths.map((width) => `${screen.base}-${width}.webp ${width}w`).join(', ')
 }
 
