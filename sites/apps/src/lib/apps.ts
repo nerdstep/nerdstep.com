@@ -6,7 +6,7 @@ export type System = 'windows' | 'macos'
 
 export const SYSTEMS: Record<System, { name: string; needs: string }> = {
   windows: { name: 'Windows', needs: 'Windows 10 or 11, 64-bit' },
-  macos: { name: 'macOS', needs: 'macOS 15.3 or later, on a Mac with Apple silicon (M1 or later)' },
+  macos: { name: 'macOS', needs: 'macOS 15.3 or later, on Apple silicon' },
 }
 
 /** One screenshot of an app: a key screen. */
@@ -325,7 +325,7 @@ export const APPS: App[] = [
       },
     ],
     needs: { windows: 'Windows, 64-bit' },
-    afterDownload: 'The download is a zip. Extract all of it, then run Manifesto-Setup.exe.',
+    afterDownload: 'It’s a zip. Extract all of it, then run Manifesto-Setup.exe.',
     online: 'Never.',
     license: 'MIT',
     repo: 'nerdstep/manifesto',
@@ -333,6 +333,12 @@ export const APPS: App[] = [
     installers: { windows: 'win-x64-Manifesto-Setup.zip' },
   },
 ]
+
+/** The app the front page opens on: the first on the shelf that runs on the visitor's system. */
+export function leadFor(on: System | 'phone' | null): App {
+  const lead = on === 'windows' || on === 'macos' ? APPS.find((app) => app.installers[on]) : null
+  return lead ?? APPS[0]
+}
 
 export function findApp(slug: string): App | undefined {
   return APPS.find((app) => app.slug === slug)

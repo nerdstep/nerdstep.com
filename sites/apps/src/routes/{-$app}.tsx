@@ -1,18 +1,22 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, getRouteApi, notFound } from '@tanstack/react-router'
 
 import { AppPage, screenSearch } from '@/components/app-page'
-import { APPS, findApp, SYSTEMS, systemsOf } from '@/lib/apps'
+import { APPS, findApp, leadFor, SYSTEMS, systemsOf } from '@/lib/apps'
 import { headFor, listed, SITE } from '@/lib/site'
 
 // One route for the front page and for every app's own address, so going from `/` to
 // `/tycho` changes the page in place and doesn't build it again. The front page opens on the
-// first app on the shelf.
+// first app made for the visitor's system (see `leadFor`). What it says when it's shared is the
+// first app on the shelf's, since a link preview has no system.
 const appAt = (slug: string | undefined) => (slug === undefined ? APPS[0] : findApp(slug))
+
+const root = getRouteApi('__root__')
 
 export const Route = createFileRoute('/{-$app}')({
   validateSearch: screenSearch,
   loader: ({ params }) => {
-    const app = appAt(params.app)
+    if (params.app === undefined) return null
+    const app = findApp(params.app)
     if (!app) throw notFound()
     return app.slug
   },
@@ -40,7 +44,9 @@ export const Route = createFileRoute('/{-$app}')({
 })
 
 function AppRoute() {
-  const app = findApp(Route.useLoaderData())
+  const slug = Route.useLoaderData()
+  const { on } = root.useLoaderData()
+  const app = slug === null ? leadFor(on) : findApp(slug)
   const { screen } = Route.useSearch()
   // The loader has already turned an unknown app away.
   return app ? <AppPage app={app} screen={screen} /> : null

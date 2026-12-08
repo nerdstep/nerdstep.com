@@ -1,8 +1,9 @@
 import { cn } from '@nerdstep/medina/lib/utils'
 import { buttonVariants } from '@nerdstep/medina/ui/button'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Check, Download, Star } from 'lucide-react'
-import { useEffect } from 'react'
+import { ArrowUpRight, Check, Download, Send, Star } from 'lucide-react'
+import { AnimatePresence, m } from 'motion/react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import {
   type App,
@@ -12,10 +13,15 @@ import {
   releasesPage,
   type Screen,
   sourcesOf,
+  type System,
   SYSTEMS,
   systemsOf,
 } from '@/lib/apps'
+import { SETTLE } from '@/lib/motion'
+import { listed } from '@/lib/site'
 import type { Visit } from '@/lib/visit'
+
+import { firstRunFor, LINK, Numbered, NumberedStep, showFirstRun, SOON } from './install-help'
 
 /** The chosen app at full size: its screens on the left, what it is and its downloads beside them. */
 export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit: Visit }) {
@@ -25,10 +31,17 @@ export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit:
       aria-labelledby="app-name"
       className="dark rounded-b-2xl border bg-card text-card-foreground"
     >
-      <div className="grid gap-x-10 gap-y-8 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+      {/* Said aloud when the app or the screen changes, since the stage changes in place. */}
+      <p aria-live="polite" className="sr-only">
+        {app.name}, {screen.name.toLowerCase()}.
+      </p>
+      {/* On a phone the app's name and line come first, so a visitor knows what they're looking
+          at before the pictures. From a laptop up they head the words beside the pictures. */}
+      <div className="grid gap-x-10 gap-y-6 p-4 [grid-template-areas:'intro'_'shot'_'words'] sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-y-0 lg:[grid-template-areas:'shot_intro'_'shot_words'] xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <Intro app={app} />
         {/* On a phone the strip comes first, so it stays put under the thumb while pictures of
             different heights change below it. */}
-        <figure className="flex min-w-0 flex-col">
+        <figure className="flex min-w-0 flex-col [grid-area:shot]">
           <Picture
             key={app.slug}
             screen={screen}
@@ -36,7 +49,7 @@ export function Stage({ app, screen, visit }: { app: App; screen: Screen; visit:
             backdrop={app.backdrop}
           />
           {app.screens.length > 1 && <Strip app={app} current={screen} />}
-          <figcaption className="mt-4 text-sm text-pretty text-muted-foreground">
+          <figcaption className="mt-4 max-w-[75ch] text-sm text-pretty text-muted-foreground">
             <span className="font-medium text-foreground">
               {app.name}, {screen.name.toLowerCase()}.
             </span>{' '}
@@ -183,40 +196,53 @@ function Strip({ app, current }: { app: App; current: Screen }) {
             aria-current={chosen ? 'true' : undefined}
             className="group w-28 shrink-0 rounded-lg"
           >
-            <span
-              className={cn(
-                'desktop flex aspect-[16/10] items-center justify-center overflow-hidden rounded-md outline-2 -outline-offset-1 transition-[outline-color,opacity] duration-200',
-                chosen
-                  ? 'outline-ring'
-                  : 'opacity-70 outline-transparent group-hover:opacity-100 group-hover:outline-input',
-              )}
-              // A tall window sits on the app's backdrop here too.
-              style={
-                app.backdrop && isTall(screen)
-                  ? {
-                      background: `center / cover url(${app.backdrop.base}-${app.backdrop.widths[0]}.webp)`,
-                    }
-                  : undefined
-              }
-            >
-              <img
-                src={`${screen.base}-${screen.widths[0]}.webp`}
-                alt=""
-                loading="lazy"
-                width={screen.width}
-                height={screen.height}
+            <span className="relative block">
+              <span
                 className={cn(
-                  // A tall window is shown whole. Anything else covers the thumbnail.
-                  isTall(screen)
-                    ? 'max-h-[82%] w-auto max-w-[82%] rounded-[3px]'
-                    : 'size-full object-cover',
+                  'desktop flex aspect-[16/10] items-center justify-center overflow-hidden rounded-md outline-2 -outline-offset-1 transition-[outline-color,opacity] duration-200',
+                  !chosen &&
+                    'opacity-70 outline-transparent group-hover:opacity-100 group-hover:outline-input',
                 )}
-              />
+                // A tall window sits on the app's backdrop here too.
+                style={
+                  app.backdrop && isTall(screen)
+                    ? {
+                        background: `center / cover url(${app.backdrop.base}-${app.backdrop.widths[0]}.webp)`,
+                      }
+                    : undefined
+                }
+              >
+                <img
+                  src={`${screen.base}-${screen.widths[0]}.webp`}
+                  alt=""
+                  loading="lazy"
+                  width={screen.width}
+                  height={screen.height}
+                  className={cn(
+                    // A tall window is shown whole. Anything else covers the thumbnail.
+                    isTall(screen)
+                      ? 'max-h-[82%] w-auto max-w-[82%] rounded-[3px]'
+                      : 'size-full object-cover',
+                  )}
+                />
+              </span>
+              {/* The chosen screen is outlined in the text color, and the outline slides to the
+                  next one chosen. Focus is the ring, outside it, so the two never look alike. */}
+              {chosen && (
+                <m.span
+                  layoutId={`strip-mark-${app.slug}`}
+                  transition={{ duration: 0.28, ease: SETTLE }}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-md outline-2 -outline-offset-1 outline-foreground"
+                />
+              )}
             </span>
             <span
               className={cn(
                 'mt-1.5 block truncate text-xs transition-colors',
-                chosen ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+                chosen
+                  ? 'font-medium text-foreground'
+                  : 'text-muted-foreground group-hover:text-foreground',
               )}
             >
               {screen.name}
@@ -228,10 +254,10 @@ function Strip({ app, current }: { app: App; current: Screen }) {
   )
 }
 
-function Words({ app, visit }: { app: App; visit: Visit }) {
-  const version = visit.versions[app.slug]
+/** The app's icon, name and one line: what it is, before anything else. */
+function Intro({ app }: { app: App }) {
   return (
-    <div className="stage-words flex min-w-0 flex-col">
+    <div className="stage-intro min-w-0 [grid-area:intro]">
       <div className="flex items-center gap-3.5">
         <img src={app.icon} alt="" width={48} height={48} className="size-12 rounded-xl" />
         <h2 id="app-name" className="text-4xl font-semibold tracking-[-0.02em]">
@@ -239,10 +265,19 @@ function Words({ app, visit }: { app: App; visit: Visit }) {
         </h2>
       </div>
       <p className="mt-4 text-lg leading-snug text-pretty">{app.line}</p>
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-pretty text-muted-foreground">
+    </div>
+  )
+}
+
+function Words({ app, visit }: { app: App; visit: Visit }) {
+  const version = visit.versions[app.slug]
+  return (
+    <div className="stage-words flex min-w-0 flex-col [grid-area:words] max-lg:mt-2 lg:mt-3">
+      <p className="text-[0.95rem] leading-relaxed text-pretty text-muted-foreground">
         {app.about}
       </p>
-      <Downloads app={app} on={visit.on} />
+      {/* A new one for each app, so a download started for one doesn't show under the next. */}
+      <Downloads key={app.slug} app={app} on={visit.on} />
 
       <dl className="mt-5 space-y-1 text-sm text-muted-foreground">
         {version && (
@@ -277,35 +312,166 @@ function Words({ app, visit }: { app: App; visit: Visit }) {
   )
 }
 
+/**
+ * What the visitor is on. An iPad asks for the desktop site and says it's a Mac, and only its
+ * touch screen gives it away, which the browser can tell and the server can't.
+ */
+function useSystem(on: Visit['on']): Visit['on'] {
+  const touch = useSyncExternalStore(
+    noChange,
+    () => navigator.maxTouchPoints > 1,
+    () => false,
+  )
+  return on === 'macos' && touch ? 'phone' : on
+}
+const noChange = () => () => {}
+
 function Downloads({ app, on }: { app: App; on: Visit['on'] }) {
+  const system = useSystem(on)
+  const [started, setStarted] = useState<System | null>(null)
   const systems = systemsOf(app)
+  if (system === 'phone') return <OnPhone app={app} systems={systems} />
   // The visitor's own system comes first and is the filled button. When the page can't tell
   // what they're on, or the app isn't made for it, no button is marked as theirs.
-  const mine = systems.find((system) => system === on)
-  const ordered = mine ? [mine, ...systems.filter((system) => system !== mine)] : systems
-  const only = `${app.name} runs on ${systems.map((system) => SYSTEMS[system].name).join(' and ')} only.`
+  const mine = systems.find((each) => each === system)
+  const ordered = mine ? [mine, ...systems.filter((each) => each !== mine)] : systems
+  const names = systems.map((each) => SYSTEMS[each].name)
+  const only = `${app.name} runs on ${listed(names)} only.`
+  // Said before the download, and pointing at the help for the system it's for.
+  const warns = `${mine ? SYSTEMS[mine].name : listed(names)} will warn you once.`
   return (
-    <div className="mt-6">
+    <div id="download" className="mt-6 scroll-mt-8">
       <div className="flex flex-col gap-2.5">
-        {ordered.map((system) => (
+        {ordered.map((each) => (
           <a
-            key={system}
-            href={`/get/${app.slug}/${system}`}
+            key={each}
+            href={`/get/${app.slug}/${each}`}
+            onClick={() => setStarted(each)}
             className={cn(
-              buttonVariants({ variant: system === mine ? 'default' : 'outline' }),
+              buttonVariants({ variant: each === mine ? 'default' : 'outline' }),
               'h-12 gap-2.5 rounded-xl px-5 text-base',
+              // The outline button's edge is raised to 3:1 against the stage, so it can be seen.
+              each !== mine && 'dark:border-muted-foreground/70',
             )}
           >
             <Download aria-hidden className="size-[1.1rem]" />
-            Download for {SYSTEMS[system].name}
+            {/* One piece of text, or the button's gap would open up around the hidden name. */}
+            <span>
+              Download<span className="sr-only"> {app.name}</span> for {SYSTEMS[each].name}
+            </span>
           </a>
         ))}
       </div>
-      {on === 'phone' && (
-        <Note>These apps run on a computer. Open this page on yours to download one.</Note>
-      )}
-      {(on === 'windows' || on === 'macos') && !mine && <Note>{only}</Note>}
+      {(system === 'windows' || system === 'macos') && !mine && <Note>{only}</Note>}
+      {mine === 'macos' && <Note>{appleSilicon}</Note>}
       {app.afterDownload && <Note>{app.afterDownload}</Note>}
+      {/* Read out when it changes: once the download starts, the steps that come next. They
+          open below the buttons as the note before them goes. */}
+      <div aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          {started ? (
+            <m.div
+              key="next"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              transition={{ duration: 0.36, ease: SETTLE }}
+              className="overflow-hidden"
+            >
+              <Next system={started} />
+            </m.div>
+          ) : (
+            <m.div key="warns" exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
+              <Note>
+                {warns}{' '}
+                <a
+                  href={mine ? firstRunFor(mine) : '#first-run'}
+                  onClick={() => mine && showFirstRun(mine)}
+                  className={LINK}
+                >
+                  Here’s what to do
+                </a>
+                .
+              </Note>
+            </m.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
+
+// A Mac with an Intel chip says it's a Mac like any other, so the visitor is told how to check.
+const appleSilicon = (
+  <>
+    Needs Apple silicon (M1 or later). <b className="font-medium text-foreground">About This Mac</b>{' '}
+    shows your chip.
+  </>
+)
+
+/** Once a download has started: what comes next, short, with the way to the full help. */
+function Next({ system }: { system: System }) {
+  return (
+    <div className="pt-5">
+      <p className="text-sm font-medium text-foreground">
+        Next, open it. {SYSTEMS[system].name} warns you once.
+      </p>
+      <Numbered className="mt-3 space-y-2 text-sm">
+        {SOON[system].map((step, index) => (
+          // The steps are fixed and never reorder, so their place is their key.
+          <NumberedStep key={index}>
+            <span className="text-pretty">{step}</span>
+          </NumberedStep>
+        ))}
+      </Numbered>
+      <p className="mt-3 text-sm">
+        <a href={firstRunFor(system)} onClick={() => showFirstRun(system)} className={LINK}>
+          See what the warnings look like
+        </a>
+      </p>
+    </div>
+  )
+}
+
+/** On a phone or tablet: the way to get this page to a computer, and the downloads if wanted. */
+function OnPhone({ app, systems }: { app: App; systems: System[] }) {
+  const [said, setSaid] = useState<string | null>(null)
+  async function send() {
+    const url = new URL(`/${app.slug}`, location.origin).href
+    if (typeof navigator.share === 'function') {
+      // Closing the share sheet rejects, and that's no failure.
+      await navigator.share({ title: app.name, text: app.line, url }).catch(() => {})
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setSaid('Link copied. Send it to yourself.')
+    } catch {
+      setSaid(`Couldn’t copy the link. It’s ${url}`)
+    }
+  }
+  return (
+    <div id="download" className="mt-6 scroll-mt-8">
+      <button
+        type="button"
+        onClick={() => void send()}
+        className={cn(buttonVariants(), 'h-12 w-full gap-2.5 rounded-xl px-5 text-base')}
+      >
+        <Send aria-hidden className="size-[1.1rem]" />
+        Send this page to your computer
+      </button>
+      <div aria-live="polite">{said && <Note>{said}</Note>}</div>
+      <Note>
+        These apps run on a computer. Or download it here for{' '}
+        {systems.map((each, index) => (
+          <span key={each}>
+            {index > 0 && ' or '}
+            <a href={`/get/${app.slug}/${each}`} className={LINK}>
+              {SYSTEMS[each].name}
+            </a>
+          </span>
+        ))}
+        .
+      </Note>
     </div>
   )
 }
@@ -314,7 +480,10 @@ function Note({ children }: { children: React.ReactNode }) {
   return <p className="mt-2.5 text-sm text-pretty text-muted-foreground">{children}</p>
 }
 
-/** The link to an app's source, with its stars on GitHub once it has any. */
+// Below this a count says "nobody uses it" to someone who doesn't know GitHub, so it's left out.
+const STARS_WORTH_SHOWING = 10
+
+/** The link to an app's source, with its stars on GitHub once there are enough to mean something. */
 function Source({ app, stars }: { app: App; stars: number | null | undefined }) {
   return (
     <a
@@ -328,7 +497,7 @@ function Source({ app, stars }: { app: App; stars: number | null | undefined }) 
         />
         Source on GitHub
       </span>
-      {stars ? (
+      {stars && stars >= STARS_WORTH_SHOWING ? (
         <span className="flex items-center border-l border-input px-2.5 text-muted-foreground tabular-nums transition-colors group-hover:border-muted-foreground group-hover:text-foreground">
           {compact(stars)}
           <span className="sr-only">{stars === 1 ? ' star' : ' stars'}</span>
