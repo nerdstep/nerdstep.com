@@ -3,9 +3,12 @@ import { Link } from '@tanstack/react-router'
 
 import { type App, APPS } from '@/lib/apps'
 
-/** The four apps side by side. The chosen one joins the stage below it. */
-export function Shelf({ current }: { current: App }) {
-  const at = APPS.indexOf(current)
+/**
+ * The four apps side by side. The chosen one joins the stage below it. With none chosen (the
+ * not-found page), every tab is a way back to an app.
+ */
+export function Shelf({ current }: { current?: App }) {
+  const at = current ? APPS.indexOf(current) : -1
   return (
     <nav aria-label="Apps" className="relative z-10 grid grid-cols-4">
       {APPS.map((app, index) => {

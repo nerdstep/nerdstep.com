@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @import "@nerdstep/medina/theme.css";
 
+/* Medina's tokens, raised for a page that is read rather than worked in. In dark, the stage
+   (`card`) and its edge (`border`) stood barely apart from the page, link underlines and the
+   outline button's edge (`input`) were close to invisible, and muted text was dimmer than it
+   needed to be. In light, muted text and the lines get a step darker. Each pair is light then
+   dark, as Medina writes them. Ratios are in DESIGN.md. */
+:root {
+  --card: light-dark(#ffffff, #181c36);
+  --popover: light-dark(#ffffff, #181c36);
+  --muted: light-dark(#eceef4, #242949);
+  --muted-foreground: light-dark(#5b5f76, #a3a7c0);
+  --border: light-dark(#d0d4e1, #3d4370);
+  --input: light-dark(#a9aec2, #505789);
+}
+
 @theme inline {
   /* Fast out of the gate, then a short settle: how the stage moves. */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -32,12 +46,10 @@
   }
 }
 
-/* The desktop the screenshots sit on: always dark, with a little light from above so a
-   small window on it doesn't float in a flat field. */
+/* The desktop the screenshots sit on: the page's own darkest tone, flat. It is always inside
+   something dark (the stage, a drawn warning), so this is the dark value. */
 .desktop {
-  background:
-    radial-gradient(120% 90% at 50% -10%, #1a2148 0%, transparent 60%),
-    linear-gradient(#0a0c1c, #060711);
+  background: var(--background);
 }
 
 /* Choosing an app or a screen swaps the stage with a view transition. The page around the
@@ -50,6 +62,9 @@
 }
 .stage-shot {
   view-transition-name: stage-shot;
+}
+.stage-intro {
+  view-transition-name: stage-intro;
 }
 .stage-words {
   view-transition-name: stage-words;
@@ -64,12 +79,15 @@
 }
 ::view-transition-group(shelf-mark),
 ::view-transition-group(stage-shot),
+::view-transition-group(stage-intro),
 ::view-transition-group(stage-words) {
   animation-duration: 240ms;
   animation-timing-function: var(--ease-settle);
 }
 ::view-transition-old(stage-shot),
 ::view-transition-new(stage-shot),
+::view-transition-old(stage-intro),
+::view-transition-new(stage-intro),
 ::view-transition-old(stage-words),
 ::view-transition-new(stage-words) {
   /* Each side keeps its own shape while it fades, instead of stretching into the other's. */
@@ -99,6 +117,7 @@ html:active-view-transition-type(prev) {
 }
 html:active-view-transition-type(next, prev) {
   &::view-transition-old(stage-shot),
+  &::view-transition-old(stage-intro),
   &::view-transition-old(stage-words) {
     animation: 110ms ease-out both stage-leave;
   }
@@ -106,6 +125,7 @@ html:active-view-transition-type(next, prev) {
   &::view-transition-new(stage-shot) {
     animation: 260ms var(--ease-settle) 30ms both stage-arrive;
   }
+  &::view-transition-new(stage-intro),
   &::view-transition-new(stage-words) {
     animation: 260ms var(--ease-settle) 60ms both stage-arrive;
   }
@@ -118,9 +138,11 @@ html:active-view-transition-type(screen) {
   }
   /* The words are the same on both sides. Only the new ones show, or the two would be drawn
      over each other and glow. */
+  &::view-transition-old(stage-intro),
   &::view-transition-old(stage-words) {
     display: none;
   }
+  &::view-transition-new(stage-intro),
   &::view-transition-new(stage-words) {
     animation: none;
     mix-blend-mode: normal;

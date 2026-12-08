@@ -3,14 +3,18 @@ import { getRouteApi } from '@tanstack/react-router'
 import { type App, screenOf } from '@/lib/apps'
 import { SITE } from '@/lib/site'
 
-import { InstallHelp } from './install-help'
+import { FirstRun, WhatStays } from './install-help'
 import { Shelf } from './shelf'
 import { Stage } from './stage'
 import { Widgets } from './widgets'
 
 const root = getRouteApi('__root__')
 
-/** The page for one app: the claim, the shelf with that app chosen, its stage, the widgets and the help. */
+/**
+ * The page for one app: the claim, the shelf with that app chosen and its stage, then the
+ * widgets, what the first run looks like and what stays on the computer. The download carries
+ * its own note about the warning, so the warning is met there first.
+ */
 export function AppPage({ app, screen }: { app: App; screen: string | undefined }) {
   const visit = root.useLoaderData()
   return (
@@ -29,7 +33,8 @@ export function AppPage({ app, screen }: { app: App; screen: string | undefined 
         <Stage app={app} screen={screenOf(app, screen)} visit={visit} />
       </div>
       <Widgets />
-      <InstallHelp />
+      <FirstRun app={app} visit={visit} />
+      <WhatStays />
     </>
   )
 }

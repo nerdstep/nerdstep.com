@@ -19,29 +19,26 @@ export function Widgets() {
         </h2>
         <p className="mt-3 max-w-[60ch] text-pretty text-muted-foreground">
           On Windows, {listed(apps.map((app) => app.name))} can each put a small widget on your
-          desktop, behind your windows. Each is off until you turn it on. Turn on more than one and
-          they line up in the same corner.
+          desktop. Each is off until you turn it on, and they line up in one corner.
         </p>
-        <dl className="mt-6 max-w-[60ch] space-y-4 text-[0.95rem]">
+        {/* The picture shows what each widget shows. These go to each app's own picture of it. */}
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem]">
           {apps.map((app) => (
-            <div key={app.slug} className="flex gap-3.5">
-              <img src={app.icon} alt="" width={36} height={36} className="size-9 rounded-lg" />
-              <div>
-                <dt className="font-medium">
-                  <Link
-                    to="/{-$app}"
-                    params={{ app: app.slug }}
-                    search={{ screen: 'widget' }}
-                    className="underline decoration-input transition-colors hover:decoration-foreground"
-                  >
-                    {app.name}
-                  </Link>
-                </dt>
-                <dd className="text-pretty text-muted-foreground">{app.widget}</dd>
-              </div>
-            </div>
+            <li key={app.slug}>
+              <Link
+                to="/{-$app}"
+                params={{ app: app.slug }}
+                search={{ screen: 'widget' }}
+                className="group inline-flex items-center gap-2.5 rounded-lg font-medium"
+              >
+                <img src={app.icon} alt="" width={28} height={28} className="size-7 rounded-md" />
+                <span className="underline decoration-input transition-colors group-hover:decoration-foreground">
+                  {app.name}
+                </span>
+              </Link>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
       {/* On a phone the picture is cut to the corner the widgets are in, so they stay readable. */}
       <img

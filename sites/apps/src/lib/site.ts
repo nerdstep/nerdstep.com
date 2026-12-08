@@ -12,8 +12,7 @@ export const SITE = {
   url: 'https://apps.nerdstep.com',
   claim: 'Small apps that keep to themselves.',
   title: 'nerdstep apps: small desktop apps that keep to themselves',
-  promise:
-    'Free desktop apps with no account, no ads and nothing collected about you. Their code is on GitHub for anyone to read.',
+  promise: 'Free, with no account, no ads and nothing collected about you. The code is on GitHub.',
   description: `${listed(APPS.map((app) => app.name))}: free desktop apps for Windows and Mac, with no account, no ads and nothing collected about you.`,
   home: 'https://nerdstep.com',
   github: 'https://github.com/nerdstep',

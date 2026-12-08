@@ -43,6 +43,8 @@ bun run deploy       # lints, builds and deploys sites/www
 bun run deploy:apps  # the same for sites/apps
 ```
 
+CI in [.github/workflows/ci.yml](.github/workflows/ci.yml) lints and builds every site a pull request touches, and a push to `main` also deploys them to Cloudflare. A change to the root `package.json`, `bun.lock` or the workflow runs both sites. You can redeploy one site, or both, from main with the workflow's manual run.
+
 Both sites send the same security headers, set in each one's `src/start.ts` from its `src/lib/headers.ts`. The two copies differ only in what each page needs to load, so a change to one usually belongs in the other.
 
 ## License

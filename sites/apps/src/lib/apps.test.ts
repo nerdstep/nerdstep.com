@@ -6,6 +6,7 @@ import {
   findApp,
   installerUrl,
   isSystem,
+  leadFor,
   releasesPage,
   screenOf,
   starsIn,
@@ -113,4 +114,14 @@ test('a count is written as short as a button needs it', () => {
   expect(compact(2)).toBe('2')
   expect(compact(950)).toBe('950')
   expect(compact(1234)).toBe('1.2K')
+})
+
+test('the front page opens on the first app made for the visitor’s system', () => {
+  expect(leadFor('windows').slug).toBe('roci')
+  // ROCI is Windows-only, so a Mac gets the first app that runs on it.
+  expect(leadFor('macos').slug).toBe('tightbeam')
+  expect(leadFor('macos').installers.macos).toBeDefined()
+  // With no system to go by, the shelf's own order.
+  expect(leadFor('phone')).toBe(APPS[0])
+  expect(leadFor(null)).toBe(APPS[0])
 })
