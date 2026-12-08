@@ -43,6 +43,8 @@ bun run deploy       # lints, builds and deploys sites/www
 bun run deploy:apps  # the same for sites/apps
 ```
 
+Both sites send the same security headers, set in each one's `src/start.ts` from its `src/lib/headers.ts`. The two copies differ only in what each page needs to load, so a change to one usually belongs in the other.
+
 ## License
 
 The code is MIT licensed (see [LICENSE](LICENSE)), so feel free to borrow from it.
