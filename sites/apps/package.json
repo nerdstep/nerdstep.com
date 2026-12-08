@@ -23,6 +23,7 @@
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "lucide-react": "^1.89.0",
+    "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
