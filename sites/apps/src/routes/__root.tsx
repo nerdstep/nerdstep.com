@@ -17,7 +17,8 @@ import css from '@/styles.css?url'
 
 function Document({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    // Extensions such as LastPass add attributes to <html> before React loads.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -64,10 +65,10 @@ function Layout() {
 /** An address with no app: the shelf with nothing chosen, over an empty desktop. */
 function NotFound() {
   return (
-    <div className="mx-auto w-full max-w-[84rem] px-5 pt-8 pb-24 sm:px-8 lg:pt-6">
+    <div className="mx-auto w-full max-w-336 px-5 pt-8 pb-24 sm:px-8 lg:pt-6">
       <Shelf />
       <section className="dark rounded-b-2xl border bg-card p-4 text-card-foreground sm:p-6">
-        <div className="desktop flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl px-6 text-center sm:aspect-[21/9]">
+        <div className="desktop flex aspect-4/3 w-full flex-col items-center justify-center rounded-xl px-6 text-center sm:aspect-21/9">
           <h1 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
             There’s no app at this address.
           </h1>
