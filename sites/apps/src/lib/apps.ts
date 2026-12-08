@@ -43,6 +43,8 @@ export interface App {
   screens: Screen[]
   /** A picture for its single windows to sit on, in place of the plain desktop. */
   backdrop?: Pick<Screen, 'base' | 'widths'>
+  /** What its panel on the desktop shows, if it has one. Its screenshot is the screen `desktop`. */
+  panel?: string
   /** What it needs on a system, where that differs from `SYSTEMS`. */
   needs?: Partial<Record<System, string>>
   /** What to do with the download, when it isn't an installer to run as it is. */
@@ -113,7 +115,19 @@ export const APPS: App[] = [
         height: 1200,
         alt: 'ROCI’s Startup page: six apps that start at sign-in, the costliest first, and two that are turned off',
       },
+      {
+        id: 'desktop',
+        name: 'On the desktop',
+        caption:
+          'A small overlay in a corner of your desktop, behind your windows, with the load of the CPU, GPU and memory. It’s off until you turn it on in Settings.',
+        base: '/img/apps/roci-desktop',
+        widths: [960, 1920],
+        width: 1920,
+        height: 1200,
+        alt: 'ROCI’s overlay in the corner of a desktop: bars for the CPU at 35%, the GPU at 22%, memory at 60% and video memory at 28%',
+      },
     ],
+    panel: 'How busy the CPU, GPU and memory are.',
     online:
       'To check GitHub for a new version, and to open a web search when you click one on its Startup page.',
     privacy: 'https://github.com/nerdstep/roci#privacy',
@@ -177,7 +191,19 @@ export const APPS: App[] = [
         height: 1232,
         alt: 'The same Tightbeam conversation in the light theme',
       },
+      {
+        id: 'desktop',
+        name: 'On the desktop',
+        caption:
+          'On Windows, a small panel on your desktop shows who’s there and how many messages are waiting. It never shows what a message says.',
+        base: '/img/apps/tightbeam-desktop',
+        widths: [800, 1600],
+        width: 1600,
+        height: 1280,
+        alt: 'Tightbeam’s panel in the corner of a desktop: Sam, connected, with 2 messages waiting',
+      },
     ],
+    panel: 'Who’s there and how many messages are waiting. Never what a message says.',
     // The sky of its first screenshot, without the windows.
     backdrop: { base: '/img/apps/tightbeam-sky', widths: [800, 1600] },
     online:
@@ -249,7 +275,19 @@ export const APPS: App[] = [
         height: 1200,
         alt: 'Tycho’s Tidy up, asking when Amy Winehouse’s Back to Black came out and suggesting 2006, found at MusicBrainz',
       },
+      {
+        id: 'desktop',
+        name: 'On the desktop',
+        caption:
+          'On Windows, a small player can sit on your desktop, behind your windows. Pause, skip, or scroll over it to change the volume.',
+        base: '/img/apps/tycho-desktop',
+        widths: [960, 1920],
+        width: 1920,
+        height: 1200,
+        alt: 'Tycho’s player in the corner of a desktop: Get Lucky by Daft Punk, 2:14 into 6:09, with buttons for back, pause and next',
+      },
     ],
+    panel: 'What’s playing, with pause and skip.',
     online:
       'To check GitHub for a new version, and to look up an album by its name once you’ve said it may.',
     privacy: 'https://github.com/nerdstep/tycho#privacy',

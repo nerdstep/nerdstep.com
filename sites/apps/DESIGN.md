@@ -170,7 +170,7 @@ components:
 
 apps.nerdstep.com is one page that shows four desktop apps (ROCI, Tightbeam, Tycho and Manifesto) and hands over their installers. It has no look of its own. Its colors, fonts, corner radii and button come from Medina (`@nerdstep/medina`, pinned at `v0.10.0` in `package.json`), the shared package that ROCI, Tightbeam and Tycho are built on. The page looks like the apps it shows.
 
-The page has two main parts. The shelf is a row of four tabs, one for each app. The stage is the panel under the shelf that shows the chosen app: its screens (the screenshots) on the left, and its name, description and download buttons on the right. The chosen tab joins the stage, so the two read as one piece. Above the shelf is the claim, one line of large type. Below the stage is the install help.
+The page has two main parts. The shelf is a row of four tabs, one for each app. The stage is the panel under the shelf that shows the chosen app: its screens (the screenshots) on the left, and its name, description and download buttons on the right. The chosen tab joins the stage, so the two read as one piece. Above the shelf is the claim, one line of large type. Below the stage are the panels the apps can put on the desktop, then the install help.
 
 The page follows the visitor's light or dark setting. The stage does not. The stage and the chosen tab are always dark, in light mode too. Screenshots sit inside the stage on a still darker ground, which the code calls `.desktop`, the way a window sits on a desktop.
 
@@ -189,7 +189,7 @@ Medina's. These are changed in Medina and never redefined here:
 
 The site's own. These live in `src/styles.css` and `src/components/`:
 
-- The layout: the claim, the shelf, the stage and the install help.
+- The layout: the claim, the shelf, the stage, the panels and the install help.
 - The always-dark stage and the `.desktop` ground.
 - The claim's type scale and the sizes chosen for every other piece of text.
 - The frame shapes for screenshots.
@@ -292,6 +292,7 @@ From top to bottom:
 - **The claim.** 32px above and 36px below. From 1024px, 24px above and 32px below. From 1280px the claim is on the left on one line and the sentence that goes with it is at the right, right-aligned. The two are bottom-aligned, with at least 48px between them. Below 1280px the sentence is under the claim, 16px down.
 - **The shelf.** Four equal columns at every width. It touches the stage: the chosen tab overlaps the stage's top border by 1px, so the border between them disappears.
 - **The stage.** 16px of padding, 24px from 640px. From 1024px it has two columns: the screens take the remaining width, and the words take 22rem (25rem from 1280px), with 40px between. Below 1024px it is one column, screens first, with 32px between.
+- **The panels.** 80px above (112px from 1024px). Two equal columns from 1024px with 64px between, centered on each other: the words on the left and the picture on the right. One column below, words first, 40px between. The words are a Heading, a Body paragraph and one row for each app that has a panel: its icon at 36px with `lg` corners, its name as a link to that app's `desktop` screen, and what its panel shows in `muted-foreground`, at the About size. The picture is 16:10 with `xl` corners. On a phone it is 4:5 and cut to its bottom right corner, where the panels are, so they stay readable.
 - **The install help.** 80px above (112px from 1024px) and 96px below. Two equal columns from 1024px with 64px between, one column below with 56px between. The Windows and Mac steps sit side by side from 640px, 32px apart.
 - **Footer.** A top line in `border`, 32px of padding above and below, two sentences at opposite ends from 640px.
 
@@ -343,7 +344,9 @@ Borders are 1px in `border`. The stage and the chosen tab have one, and inside t
 
 ### Frame shapes for screenshots
 
-Most screenshots are 16:10. Tightbeam's are a 5:4 picture of two windows and three tall ones of a single window (880 by 1232).
+Most screenshots are 16:10. Tightbeam's are a 5:4 picture of two windows, three tall ones of a single window (880 by 1232) and a 5:4 one of its panel.
+
+ROCI, Tightbeam and Tycho each have a screenshot named `desktop`: the app's panel in the bottom right corner of a drawn wallpaper, at twice its real size, 16 units from both edges as the apps place it. The picture in the panels section has all three in that corner, 8 units apart, at 1.25 times their size. The wallpaper is part of those pictures. Its colors are not the site's and are used nowhere else.
 
 A screenshot has to be readable at the size the stage shows it: aim for the app's text at 85% of its real size or more in the 790px-wide frame of a 1440px-wide page. Tightbeam's single windows are taken at 440 by 616 CSS pixels, title bar included, which the 5:4 frame shows at 92%. Its picture of two windows is drawn for the frame, with each window at 85%.
 
