@@ -28,12 +28,12 @@ const MORPH_MS = 600
 const flowerColumns: HoneycombCellId[][] = [
   ['logo'],
   ['recipes', 'page'],
-  ['oss', 'intro', 'garden'],
+  ['other', 'intro', 'garden'],
   ['socials', 'now'],
   ['thesis'],
 ]
 const stackColumns: HoneycombCellId[][] = [
-  ['intro', 'recipes', 'oss', 'socials', 'thesis'],
+  ['intro', 'recipes', 'other', 'socials', 'thesis'],
   ['logo', 'page', 'garden', 'now'],
 ]
 // Cells enter one at a time along a path of neighboring cells, starting beside
@@ -46,7 +46,7 @@ const CASCADE_INTERVAL_S = 0.09
 // Around the flower's ring past the thesis cell, ending on the profile.
 const flowerEntrance: HoneycombCellId[] = [
   'recipes',
-  'oss',
+  'other',
   'socials',
   'thesis',
   'now',
@@ -59,7 +59,7 @@ const stackEntrance: HoneycombCellId[] = [
   'intro',
   'recipes',
   'page',
-  'oss',
+  'other',
   'garden',
   'socials',
   'now',

@@ -1,3 +1,4 @@
+import { compact, STARS_WORTH_SHOWING } from '@nerdstep/github'
 import { cn } from '@nerdstep/medina/lib/utils'
 import { buttonVariants } from '@nerdstep/medina/ui/button'
 import { Link } from '@tanstack/react-router'
@@ -8,7 +9,6 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import {
   type App,
   APPS,
-  compact,
   needsOf,
   releasesPage,
   type Screen,
@@ -479,9 +479,6 @@ function OnPhone({ app, systems }: { app: App; systems: System[] }) {
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="mt-2.5 text-sm text-pretty text-muted-foreground">{children}</p>
 }
-
-// Below this a count says "nobody uses it" to someone who doesn't know GitHub, so it's left out.
-const STARS_WORTH_SHOWING = 10
 
 /** The link to an app's source, with its stars on GitHub once there are enough to mean something. */
 function Source({ app, stars }: { app: App; stars: number | null | undefined }) {

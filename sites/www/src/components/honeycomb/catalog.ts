@@ -5,7 +5,7 @@ export const honeycombCellIds = [
   'logo',
   'recipes',
   'page',
-  'oss',
+  'other',
   'intro',
   'garden',
   'socials',
@@ -15,8 +15,8 @@ export const honeycombCellIds = [
 
 export type HoneycombCellId = (typeof honeycombCellIds)[number]
 
-/** Element id of the open-source cell; its drawer returns focus here. */
-export const OPEN_SOURCE_TRIGGER_ID = 'open-source'
+/** Element id of the "other projects" cell; its drawer returns focus here. */
+export const OTHER_PROJECTS_TRIGGER_ID = 'other-projects'
 
 /** User-facing project-kind copy shared by cells and drawers. */
 export const projectKindLabel: Record<Project['kind'], string> = {

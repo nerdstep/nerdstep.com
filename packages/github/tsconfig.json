@@ -1,0 +1,7 @@
+{
+  "extends": "@nerdstep/medina/config/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun"]
+  },
+  "include": ["src", "oxfmt.config.ts"]
+}

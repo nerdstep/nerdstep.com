@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { isString } from 'es-toolkit'
 
 import { type App, screenOf } from '@/lib/apps'
 import { SITE } from '@/lib/site'
@@ -41,5 +42,5 @@ export function AppPage({ app, screen }: { app: App; screen: string | undefined 
 
 /** The `screen` in a link: `/tycho?screen=albums`. */
 export function screenSearch(search: Record<string, unknown>): { screen?: string } {
-  return typeof search.screen === 'string' ? { screen: search.screen } : {}
+  return isString(search.screen) ? { screen: search.screen } : {}
 }

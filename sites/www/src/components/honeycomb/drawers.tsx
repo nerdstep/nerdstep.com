@@ -1,4 +1,5 @@
 import { Accordion } from '@base-ui/react/accordion'
+import { repoAt } from '@nerdstep/github'
 import { IconArrowUpRight, IconPlus, IconX } from '@tabler/icons-react'
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react'
 
@@ -12,11 +13,12 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { openSourceProjects, type Project } from '@/lib/projects'
+import { otherProjectGroups, type Project } from '@/lib/projects'
 import { cn } from '@/lib/utils'
 
-import { OPEN_SOURCE_TRIGGER_ID, projectKindLabel } from './catalog'
+import { OTHER_PROJECTS_TRIGGER_ID, projectKindLabel } from './catalog'
 import { ProjectIcon } from './project-icon'
+import { StarCount } from './star-count'
 
 const statusDotColor: Record<Project['status'], string> = {
   live: 'bg-emerald-500',
@@ -36,7 +38,7 @@ const accentStyle = (hue: number) =>
 const SCREENSHOT_SIZES = '(min-width: 640px) 600px, calc(100vw - 2.5rem)'
 
 const primaryLinkLabel = (project: Project) =>
-  project.kind === 'oss' ? 'View on GitHub' : 'Visit live'
+  project.linkLabel ?? (project.kind === 'oss' ? 'View on GitHub' : 'Visit live')
 
 function ProjectStatus({ project, className }: { project: Project; className?: string }) {
   return (
@@ -70,7 +72,7 @@ interface ProjectDrawerShellProps {
 }
 
 /**
- * Drawer frame shared by the project and open-source drawers. It slides in
+ * Drawer frame shared by the project and "other projects" drawers. It slides in
  * from the right on wider screens and up as a swipeable sheet on phones. The
  * header (title and close) stays put while only the body scrolls.
  */
@@ -119,7 +121,7 @@ function ProjectDrawerShell({
 
 /**
  * Everything about a project below its title: screenshot, summary, role and
- * stack, and links. Shared by the project drawer and the open-source panels.
+ * stack, and links. Shared by the project drawer and the "other projects" list's panels.
  */
 function ProjectBody({
   project,
@@ -137,6 +139,9 @@ function ProjectBody({
   // measure. (A `ch` cap misleads: it's the width of "0", wider than an
   // average character.)
   const summaryClass = 'max-w-[32rem] space-y-4 type-prose text-pretty text-foreground/85'
+  // Whichever link goes to GitHub carries the repo's stars.
+  const urlRepo = repoAt(project.url)
+  const repo = repoAt(project.repo)
 
   return (
     <>
@@ -199,6 +204,7 @@ function ProjectBody({
           >
             {primaryLinkLabel(project)}
             <IconArrowUpRight aria-hidden className="size-4" />
+            {urlRepo ? <StarCount repo={urlRepo} className="ml-0.5 border-background/25" /> : null}
           </a>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 px-3.5 py-2 text-sm font-medium text-amber-400">
@@ -214,6 +220,9 @@ function ProjectBody({
           >
             GitHub
             <IconArrowUpRight aria-hidden className="size-4" />
+            {repo ? (
+              <StarCount repo={repo} className="ml-0.5 border-border text-muted-foreground" />
+            ) : null}
           </a>
         ) : null}
       </div>
@@ -221,7 +230,7 @@ function ProjectBody({
   )
 }
 
-interface OpenSourceDrawerProps {
+interface OtherProjectsDrawerProps {
   hue: number
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -231,17 +240,17 @@ interface OpenSourceDrawerProps {
 }
 
 /**
- * The open-source projects as an accordion: a project expands in place, so
- * there's never a separate view to find your way back from. One at a time, so
- * the list stays short.
+ * Every project without a cell of its own, as an accordion in groups: a project
+ * expands in place, so there's never a separate view to find your way back
+ * from. One at a time, so the list stays short.
  */
-export function OpenSourceDrawer({
+export function OtherProjectsDrawer({
   hue,
   open,
   onOpenChange,
   expanded,
   onExpandedChange,
-}: OpenSourceDrawerProps) {
+}: OtherProjectsDrawerProps) {
   const bodyRef = useRef<HTMLDivElement>(null)
 
   // Once a project has expanded, bring it into view if its panel runs past the
@@ -268,53 +277,64 @@ export function OpenSourceDrawer({
     <ProjectDrawerShell
       open={open}
       onOpenChange={onOpenChange}
-      triggerId={OPEN_SOURCE_TRIGGER_ID}
+      triggerId={OTHER_PROJECTS_TRIGGER_ID}
       hue={hue}
       bodyRef={bodyRef}
       header={
         <div>
-          <DrawerTitle className="type-title">Open source</DrawerTitle>
+          <DrawerTitle className="type-title">Other projects</DrawerTitle>
           <AccentBar />
           <DrawerDescription className="mt-3">
-            Libraries and tools I build in the open.
+            Desktop apps, a game, and libraries and tools I build in the open.
           </DrawerDescription>
         </div>
       }
     >
       <Accordion.Root
-        className="-mt-2 flex flex-col divide-y divide-border"
+        className="-mt-2 flex flex-col gap-5"
         value={expanded ? [expanded] : []}
         onValueChange={(value) => onExpandedChange((value[0] as string | undefined) ?? null)}
       >
-        {openSourceProjects.map((project) =>
-          project.slug ? (
-            <Accordion.Item key={project.slug} value={project.slug} data-project={project.slug}>
-              <Accordion.Header className="m-0">
-                <Accordion.Trigger className="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-3 rounded-md px-2 py-3 text-left text-inherit hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-                  <ProjectIcon project={project} className="mt-0.5 size-9" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="type-name text-foreground">{project.name}</span>
-                      <IconPlus
-                        aria-hidden
-                        className="size-3.5 text-muted-foreground/70 transition-transform duration-200 group-data-panel-open:rotate-45"
-                      />
-                      <ProjectStatus project={project} className="ml-auto" />
-                    </span>
-                    <span className="mt-1 block text-sm text-pretty text-muted-foreground">
-                      {project.description}
-                    </span>
-                  </span>
-                </Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
-                <div className="flex flex-col gap-4 pt-1 pb-5">
-                  <ProjectBody project={project} />
-                </div>
-              </Accordion.Panel>
-            </Accordion.Item>
-          ) : null,
-        )}
+        {otherProjectGroups.map((group) => (
+          <div key={group.title}>
+            <h3 className="mb-1 type-label text-muted-foreground lowercase">{group.title}</h3>
+            <div className="flex flex-col divide-y divide-border">
+              {group.projects.map((project) =>
+                project.slug ? (
+                  <Accordion.Item
+                    key={project.slug}
+                    value={project.slug}
+                    data-project={project.slug}
+                  >
+                    <Accordion.Header className="m-0">
+                      <Accordion.Trigger className="group -mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-start gap-3 rounded-md px-2 py-3 text-left text-inherit hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                        <ProjectIcon project={project} className="mt-0.5 size-9" />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2">
+                            <span className="type-name text-foreground">{project.name}</span>
+                            <IconPlus
+                              aria-hidden
+                              className="size-3.5 text-muted-foreground/70 transition-transform duration-200 group-data-panel-open:rotate-45"
+                            />
+                            <ProjectStatus project={project} className="ml-auto" />
+                          </span>
+                          <span className="mt-1 block text-sm text-pretty text-muted-foreground">
+                            {project.description}
+                          </span>
+                        </span>
+                      </Accordion.Trigger>
+                    </Accordion.Header>
+                    <Accordion.Panel className="h-(--accordion-panel-height) overflow-hidden transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
+                      <div className="flex flex-col gap-4 pt-1 pb-5">
+                        <ProjectBody project={project} />
+                      </div>
+                    </Accordion.Panel>
+                  </Accordion.Item>
+                ) : null,
+              )}
+            </div>
+          </div>
+        ))}
       </Accordion.Root>
     </ProjectDrawerShell>
   )

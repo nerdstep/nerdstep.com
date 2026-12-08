@@ -38,7 +38,8 @@ jobs:
         uses: actions/checkout@v7
 
       # A site runs when a file under sites/<site>/ changes, and every site runs
-      # when the root workspace or this workflow changes. Markdown is skipped.
+      # when the root workspace, a shared package under packages/ or this
+      # workflow changes. Markdown is skipped.
       # The shallow checkout lacks the diff base, so fetch only that commit; if
       # it can't be fetched (a force-push removed it), every site runs.
       - name: Plan affected sites
@@ -59,7 +60,7 @@ jobs:
             changed="$(git diff --name-only --no-renames "$BEFORE_SHA" "$GITHUB_SHA" | grep -viE '\.md$' || true)"
             sites=""
 
-            if grep -qE '^(package\.json|bun\.lock|\.github/)' <<< "$changed"; then
+            if grep -qE '^(package\.json|bun\.lock|\.github/|packages/)' <<< "$changed"; then
               sites="$all_sites"
             else
               for site in $all_sites; do
@@ -87,14 +88,29 @@ jobs:
         if: ${{ steps.plan.outputs.sites != '' }}
         run: bun install --frozen-lockfile
 
-      - name: Typecheck, format, lint and test
+      # The shared packages are checked whenever any site is, since every site
+      # builds on them.
+      - name: Typecheck, format and lint
         if: ${{ steps.plan.outputs.sites != '' }}
         env:
           SITES: ${{ steps.plan.outputs.sites }}
         run: |
-          for site in $SITES; do
-            echo "::group::Lint $site"
-            bun run --cwd "sites/$site" lint
+          for dir in packages/* $(printf 'sites/%s ' $SITES); do
+            echo "::group::Lint $dir"
+            bun run --cwd "$dir" lint
+            echo "::endgroup::"
+          done
+
+      # Not every workspace has tests; those without a test script are skipped.
+      - name: Test
+        if: ${{ steps.plan.outputs.sites != '' }}
+        env:
+          SITES: ${{ steps.plan.outputs.sites }}
+        run: |
+          for dir in packages/* $(printf 'sites/%s ' $SITES); do
+            jq -e '.scripts.test' "$dir/package.json" > /dev/null || continue
+            echo "::group::Test $dir"
+            bun run --cwd "$dir" test
             echo "::endgroup::"
           done
 

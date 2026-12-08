@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="crispEdges">
+  <!-- The game's favicon, a Crumblin's face in voxels, on the game's night-soil background. -->
+  <rect width="20" height="20" rx="4.4" fill="#120d0a" shape-rendering="geometricPrecision"/>
+  <g transform="translate(2 2)">
+    <rect x="1" y="1" width="3" height="4" fill="#e8762b"/>
+    <rect x="12" y="1" width="3" height="4" fill="#e8762b"/>
+    <rect x="2" y="2" width="1" height="2" fill="#f2a7b5"/>
+    <rect x="13" y="2" width="1" height="2" fill="#f2a7b5"/>
+    <rect x="2" y="4" width="12" height="10" fill="#e8762b"/>
+    <rect x="3" y="6" width="10" height="4" fill="#2b1c14"/>
+    <rect x="4" y="6" width="3" height="3" fill="#fff8ec"/>
+    <rect x="9" y="6" width="3" height="3" fill="#fff8ec"/>
+    <rect x="5" y="7" width="2" height="2" fill="#120b07"/>
+    <rect x="10" y="7" width="2" height="2" fill="#120b07"/>
+    <rect x="5" y="10" width="6" height="4" fill="#f6e3c6"/>
+    <rect x="7" y="10" width="2" height="1" fill="#2b1c14"/>
+  </g>
+</svg>

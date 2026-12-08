@@ -1,6 +1,7 @@
 // The apps on the page. Adding one is adding an entry here, its icon and screenshot in
 // `public/img/apps/`, and nothing else: the page, the download links and the version lookup
 // all read this list.
+import { isPlainObject, isString } from 'es-toolkit'
 
 export type System = 'windows' | 'macos'
 
@@ -408,28 +409,8 @@ export function versionIn(text: string): string | null {
   } catch {
     return null
   }
-  if (typeof file !== 'object' || file === null || !('version' in file)) return null
-  const { version } = file
+  if (!isPlainObject(file)) return null
+  const version: unknown = file.version
   // It goes into a URL, so it has to look like a version and nothing else.
-  return typeof version === 'string' && /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(version) ? version : null
-}
-
-/** Reads a repo's star count out of GitHub's answer about it. `null` if it isn't there. */
-export function starsIn(text: string): number | null {
-  let repo: unknown
-  try {
-    repo = JSON.parse(text)
-  } catch {
-    return null
-  }
-  if (typeof repo !== 'object' || repo === null || !('stargazers_count' in repo)) return null
-  const { stargazers_count: stars } = repo
-  return typeof stars === 'number' && Number.isInteger(stars) && stars >= 0 ? stars : null
-}
-
-/** A count as a button has room for it: 950, 1.2K, 34K. */
-export function compact(count: number): string {
-  return new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(
-    count,
-  )
+  return isString(version) && /^\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(version) ? version : null
 }

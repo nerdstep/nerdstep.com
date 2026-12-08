@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  // Medina's rules, as the apps site uses them. `extends` takes a path, not a package name,
+  // and doesn't carry `env` or `ignorePatterns`.
+  "extends": ["../../node_modules/@nerdstep/medina/config/oxlintrc.json"],
+  "env": {
+    "builtin": true,
+    "browser": true
+  }
+}
